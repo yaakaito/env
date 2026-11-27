@@ -30,6 +30,7 @@ files:
 dirs:
   - dotfiles/.claude -> ~/.claude
   - dotfiles/.codex -> ~/.codex
+  - dotfiles/.gemini -> ~/.gemini
 
 # Repositories cloned only when the target directory does not exist yet.
 git_clones:

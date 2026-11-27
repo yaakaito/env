@@ -9,8 +9,8 @@ Read the files needed for the requested change; these are entry points, not a re
 - Provisioning: `setup.yaml` defines what is installed or copied; `setup.sh` interprets it.
   Add or remove targets in the manifest. Its header documents the supported YAML subset.
 - Home directory settings: edit sources in `dotfiles/`; `setup.yaml` defines their destinations.
-  User-wide agent instructions live in `dotfiles/.claude/CLAUDE.md` and
-  `dotfiles/.codex/AGENTS.md`.
+  User-wide agent instructions live in `dotfiles/.claude/CLAUDE.md`,
+  `dotfiles/.codex/AGENTS.md`, and `dotfiles/.gemini/GEMINI.md`.
 - Agent skills: `skills/<name>/SKILL.md`; load supporting references only for the relevant workflow.
 - Claude Code plugins: `.claude-plugin/marketplace.json` and `cc-plugins/`.
 - New repository setup: `bin/setup-repository`, `devcontainers/`, and `repository-template/`.
@@ -46,7 +46,7 @@ Read the files needed for the requested change; these are entry points, not a re
 ## Language policy
 
 - Follow the user's language for comments, commits, and tests.
-- Write CLAUDE.md, AGENTS.md, files under `dotfiles/.claude/`, and files under `docs/agents/`
-  in English.
+- Write CLAUDE.md, AGENTS.md, GEMINI.md, files under `dotfiles/.claude/`, and files under
+  `docs/agents/` in English.
 - Under `skills/`, keep SKILL.md frontmatter `name` in English and follow each skill's existing
   body language.
