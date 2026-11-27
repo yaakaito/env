@@ -17,11 +17,11 @@ For prose read by others (PR descriptions, ADRs, design docs, READMEs, articles,
 
 - Follow repository language conventions; otherwise, follow the user's language for prose and ecosystem conventions for code
 - For complex problems or when requested by the user, consult fable via `claude -p --model fable`
-- For diagrams and flowcharts in conversation, write a simple, self-contained HTML file under `/tmp` that renders the visualization in a browser and provide its absolute path. Do not create it as an Artifact, scratch file, or other hosted page, and do not output Mermaid source or code blocks in chat; terminal clients may not render them.
 
 ## Completion
 
 - Carry authorized work through the requested outcome, including relevant verification and fixes; do not stop at the first implementation
+- Ask when a missing decision or authorization blocks the next step; continue independent work within the agreed scope
 - Report the result, verification performed, and any remaining blockers or unverified behavior
 
 ## Testing
