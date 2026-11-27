@@ -6,8 +6,10 @@ Each artifact answers a different question. Write it there, and only there:
 - Test code explains **What**
 - Commit logs explain **Why**
 - Code comments explain **Why not**
-- Remove mannered prose; choose words that do not exaggerate or obscure the point.
-- Avoid the Japanese word `効く` wherever possible. It often hides the actual mechanism or outcome. Use it only when it is the precise, idiomatic term for a specific effect, as in `キャッシュが効き、レスポンスが速くなった`. Never write `A には XX が効く`; state what XX changes and why.
+
+In all prose, including replies in conversation, remove mannered prose and choose words that do not exaggerate or obscure the point.
+
+After writing a Japanese document that others will read (PR descriptions, ADRs, design docs, READMEs, and articles), polish it with the `yomiyasu` skill.
 
 ## Coding
 
@@ -19,7 +21,6 @@ Each artifact answers a different question. Write it there, and only there:
 - Follow repository language conventions; otherwise, follow the user's language for prose and ecosystem conventions for code
 - Distinguish facts, inferences, and opinions; verify uncertain facts before relying on them
 - Read supporting documents and skill references when they inform the current task; do not load unrelated workflows
-- For diagrams and flowcharts in conversation, write a simple, self-contained HTML file under `/tmp` that renders the visualization in a browser and provide its absolute path. Do not publish it as an Artifact or other hosted page. Do not output Mermaid source or code blocks in chat; terminal clients may not render them.
 
 ## Completion
 
