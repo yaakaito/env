@@ -1,6 +1,6 @@
 ---
 name: spawn-claude
-description: Editor アプリの新しい Thread (新しいブランチと worktree) で Claude Code を起動し、今の会話から切り出した作業を任せる。/spawn-claude と頼まれたとき、または「別スレッドに投げて」「Thread で並行して進めて」のように作業を別の Thread に渡すよう頼まれたときに使う。Editor のターミナルの外 (EDITOR_TERMINAL_ID が無い環境) では使えない。
+description: Editor アプリの新しい Thread (新しいブランチと worktree) で Claude Code を起動し、今の会話から切り出した作業を任せる。/spawn-claude や $spawn-claude、「spawn-claude で進めて」のように spawn-claude を明示して呼び出されたときだけ使う。「Claude に頼んで」「別スレッドに投げて」のように spawn-claude の名前が無い依頼では使わない。Editor のターミナルの外 (EDITOR_TERMINAL_ID が無い環境) では使えない。
 ---
 # spawn-claude
 

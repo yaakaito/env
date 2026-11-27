@@ -1,6 +1,6 @@
 ---
 name: spawn-codex
-description: Editor アプリの新しい Thread (新しいブランチと worktree) で Codex を起動し、今の会話から切り出した作業を任せる。/spawn-codex と頼まれたとき、または作業を別の Thread の Codex に渡すよう頼まれたときに使う。エージェントの指定が無ければ spawn-claude を使う。Editor のターミナルの外 (EDITOR_TERMINAL_ID が無い環境) では使えない。
+description: Editor アプリの新しい Thread (新しいブランチと worktree) で Codex を起動し、今の会話から切り出した作業を任せる。/spawn-codex や $spawn-codex、「spawn-codex で進めて」のように spawn-codex を明示して呼び出されたときだけ使う。「Codex に頼んで」「別スレッドに投げて」のように spawn-codex の名前が無い依頼では使わない。Editor のターミナルの外 (EDITOR_TERMINAL_ID が無い環境) では使えない。
 ---
 # spawn-codex
 
