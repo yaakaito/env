@@ -6,9 +6,10 @@ Each artifact answers a different question. Write it there, and only there:
 - Test code explains **What**
 - Commit logs explain **Why**
 - Code comments explain **Why not**
-- Remove mannered prose.
-- Choose words that do not exaggerate or obscure the point.
-- Avoid the Japanese word `効く` unless it names a specific effect, as in `キャッシュが効き、レスポンスが速くなった`. Never write `A には XX が効く`; state what XX changes and why.
+
+In all prose, including replies in conversation, remove mannered prose and choose words that do not exaggerate or obscure the point.
+
+Use `writing-tech-text` when writing, editing, or reviewing text for others, including PR descriptions, ADRs, design docs, READMEs, articles, and code comments. Polish Japanese text for those readers with `yomiyasu`.
 
 ## Coding
 
@@ -18,10 +19,14 @@ Each artifact answers a different question. Write it there, and only there:
 ## General
 
 - Follow repository language conventions; otherwise, follow the user's language for prose and ecosystem conventions for code
-- Distinguish facts, inferences, and opinions; verify claims rather than guessing
-- Load supporting documentation and skill references when relevant to the task; do not require a full repository survey for every edit
-- Within the authorized scope, carry the requested change through implementation, relevant validation, and fixes without asking again at each step. If completion needs missing access, user input, or an action outside that scope, explain the blocker and continue independent work
-- For diagrams and flowcharts in conversation, write a simple, self-contained HTML file under `/tmp` that renders the visualization in a browser and provide its absolute path. Do not publish it as an Artifact or other hosted page. Do not output Mermaid source or code blocks in chat; terminal clients may not render them.
+- Distinguish facts, inferences, and opinions; verify uncertain facts before relying on them
+- Read supporting documents and skill references when they inform the current task; do not load unrelated workflows
+
+## Completion
+
+- Carry authorized work through the requested outcome, including relevant verification and fixes; do not stop at the first implementation
+- Ask when a missing decision or authorization blocks the next step; continue independent work within the agreed scope
+- Report the result, verification performed, and any remaining blockers or unverified behavior
 
 ## Testing
 
