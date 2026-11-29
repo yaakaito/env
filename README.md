@@ -129,6 +129,7 @@ Claude.ai などスキルを zip でアップロードする環境向けに、`m
 | github-create-pr             | [github-create-pr.zip](https://github.com/yaakaito/env/releases/download/skills/github-create-pr.zip)                         |
 | github-create-umbrella-issue | [github-create-umbrella-issue.zip](https://github.com/yaakaito/env/releases/download/skills/github-create-umbrella-issue.zip) |
 | github-fix-failed-workflow   | [github-fix-failed-workflow.zip](https://github.com/yaakaito/env/releases/download/skills/github-fix-failed-workflow.zip)     |
+| orchestrate                  | [orchestrate.zip](https://github.com/yaakaito/env/releases/download/skills/orchestrate.zip)                                   |
 | research                     | [research.zip](https://github.com/yaakaito/env/releases/download/skills/research.zip)                                         |
 | spawn-agy                    | [spawn-agy.zip](https://github.com/yaakaito/env/releases/download/skills/spawn-agy.zip)                                       |
 | spawn-claude                 | [spawn-claude.zip](https://github.com/yaakaito/env/releases/download/skills/spawn-claude.zip)                                 |
