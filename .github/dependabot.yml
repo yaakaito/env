@@ -7,10 +7,8 @@ updates:
     cooldown:
       default-days: 7
   - package-ecosystem: "devcontainers"
-    directories:
-      - "/"
-      - "/devcontainers/bun"
-      - "/devcontainers/deno"
-      - "/devcontainers/node-pnpm"
+    directory: "/"
     schedule:
       interval: "weekly"
+    cooldown:
+      default-days: 7
