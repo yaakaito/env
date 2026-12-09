@@ -1,6 +1,7 @@
 # oh-my-zsh を使わないプロンプト。表示するのは以下だけ:
 #   [992 ms]                        <- 直前コマンドの実行時間
 #   /workspaces/aiblio (main*?) $   <- pwd と git ステータス(右端に現在時刻)
+#   …/foo/bar/baz (main) $          <- 4 階層以上は末尾 3 階層だけ表示
 # git ステータスの記号: + staged / * unstaged / ? untracked
 
 zmodload zsh/datetime
@@ -56,5 +57,5 @@ __prompt_refresh() {
 add-zsh-hook preexec __prompt_start_timer
 add-zsh-hook precmd __prompt_refresh
 
-PROMPT='${__prompt_duration_line}${__prompt_devbox_prefix}%F{cyan}%~%f ${vcs_info_msg_0_}$ '
+PROMPT='${__prompt_duration_line}${__prompt_devbox_prefix}%F{cyan}%(4~|…/%3~|%~)%f ${vcs_info_msg_0_}$ '
 RPROMPT='%F{244}%*%f'
