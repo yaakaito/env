@@ -123,6 +123,7 @@ Claude.ai などスキルを zip でアップロードする環境向けに、`m
 | ---------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
 | adr-writer                   | [adr-writer.zip](https://github.com/yaakaito/env/releases/download/skills/adr-writer.zip)                                     |
 | agents-md                    | [agents-md.zip](https://github.com/yaakaito/env/releases/download/skills/agents-md.zip)                                       |
+| dev-mode                     | [dev-mode.zip](https://github.com/yaakaito/env/releases/download/skills/dev-mode.zip)                                         |
 | dig                          | [dig.zip](https://github.com/yaakaito/env/releases/download/skills/dig.zip)                                                   |
 | discuss                      | [discuss.zip](https://github.com/yaakaito/env/releases/download/skills/discuss.zip)                                           |
 | gh-stack-reconcile           | [gh-stack-reconcile.zip](https://github.com/yaakaito/env/releases/download/skills/gh-stack-reconcile.zip)                     |
