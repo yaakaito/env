@@ -186,6 +186,7 @@ install_npm_globals() {
 
 add_codex_plugins() {
   local entry
+  export PATH="$HOME/.local/bin:$PATH"
   while IFS= read -r entry; do
     codex plugin marketplace add "$entry"
   done < <(manifest codex_marketplaces)
