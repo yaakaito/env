@@ -53,7 +53,10 @@ spawn を始める前に次を示し、承認と進行方法の指定を受け�
 ## 4A. 合図ベースで進める場合（方式 A）
 
 起動した Thread の完了は勝手にポーリングせず待機する。
-ユーザーから完了の合図や確認依頼を受けたら、控えた `worktree` に対して `git -C "<worktree>" status`、`git -C "<worktree>" log`、`git -C "<worktree>" diff` を確認し、結果を要約して次の依存サブタスクの spawn に進む。
+ユーザーから完了の合図や確認依頼を受けたら、控えた `worktree` に対して `git -C "<worktree>" status`、`git -C "<worktree>" log`、`git -C "<worktree>" diff` を確認し、結果を要約する。
+次の依存サブタスクを spawn する前に、先行タスクの未コミット変更が必要か確認する。
+`--base` は親ブランチの HEAD commit から分岐するため、必要な未コミット変更は先に先行タスクの worktree で commit するか、一時パッチとして保存して新しい worktree に適用する。
+パッチで引き継ぐ場合は、ステージ済み、未ステージ、未追跡の必要な変更をすべて含め、依存サブタスクの作業を始める前に引き継ぎを確認する。
 
 ## 4B. PR 監視と自動 merge で進める場合（方式 B）
 
