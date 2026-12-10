@@ -13,14 +13,27 @@
 
 後のサブタスクが前のサブタスクの変更の上にしか作れない場合は依存関係を持たせる。依存がなくても同じファイルを触りそうなサブタスクは同時に動かさず、直列の順番に並べる。
 
-issue や umbrella issue から作るときは、sub-issue と `blockedBy` を GraphQL で取得する。
+issue や umbrella issue から作るときは、本文と sub-issue を GraphQL で取得する。
+`--paginate --slurp` で `subIssues` の全ページを取得し、各ページの `nodes` を取得順に結合する。
 
 ```sh
-gh api graphql -f query='query($owner:String!,$repo:String!,$number:Int!){repository(owner:$owner,name:$repo){issue(number:$number){title state subIssues(first:50){nodes{number title state}} blockedBy(first:20){nodes{number state}}}}}' \
+gh api graphql --paginate --slurp -f query='query($owner:String!,$repo:String!,$number:Int!,$endCursor:String){repository(owner:$owner,name:$repo){issue(number:$number){title body state repository{nameWithOwner} subIssues(first:50,after:$endCursor){nodes{number title body state repository{nameWithOwner}} pageInfo{hasNextPage endCursor}}}}}' \
   -f owner=<owner> -f repo=<repo> -F number=<番号>
 ```
 
-issue の依存は次の優先順で決める。対象外の open な issue に block されているものは、それが close されるまで spawn しない。
+依頼された各 issue（umbrella issue を含む）と、サブタスクにする各 open な sub-issue に対し、次のクエリを個別に実行して `blockedBy` の全ページを取得する。
+`owner`、`repo`、`number` は取得対象の issue に合わせ、各ページの `nodes` を結合して依存グラフに反映する。
+
+```sh
+gh api graphql --paginate --slurp -f query='query($owner:String!,$repo:String!,$number:Int!,$endCursor:String){repository(owner:$owner,name:$repo){issue(number:$number){blockedBy(first:20,after:$endCursor){nodes{number state repository{nameWithOwner}} pageInfo{hasNextPage endCursor}}}}}' \
+  -f owner=<owner> -f repo=<repo> -F number=<番号>
+```
+
+どちらの取得でもエラーや権限不足、issue の `null` 応答などで全件取得を確認できなければ、依存判定と spawn を止めてユーザーに確認する。
+
+issue は `repository.nameWithOwner` と `number` の組で識別する。
+今回のサブタスク一覧に含まれない issue を「対象外」とし、対象外の open な issue に block されているものは、それが close されるまで spawn しない。
+issue の依存は次の優先順で決める。
 
 1. `blockedBy` が張られていればそれに従う。
 2. 張られていない umbrella issue の sub-issue で、本文に「一覧の順に進める」といった指示があればその順に直列化する。
