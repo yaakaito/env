@@ -81,15 +81,29 @@ installers:
 claude_marketplaces:
   - yaakaito/env
   - anthropics/claude-plugins-official
+  - cursor/plugins
 
 # Installed with `claude plugin install`.
 claude_plugins:
   - typescript-lsp@claude-plugins-official
   - code-simplifier@claude-plugins-official
   - frontend-design@claude-plugins-official
+  - pstack@cursor-plugins
 
 # Installed with `npm install -g`.
 npm_globals:
   - typescript-language-server
   - typescript
   - "@openai/codex"
+
+# Added with `codex plugin marketplace add`.
+codex_marketplaces:
+  - cursor/plugins
+
+# Installed with `codex plugin add`.
+codex_plugins:
+  - pstack@cursor-plugins
+
+# Installed with `agy plugin install` when `agy` is available.
+agy_plugins:
+  - https://github.com/cursor/plugins/tree/main/pstack
