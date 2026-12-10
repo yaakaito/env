@@ -81,23 +81,23 @@ disable-model-invocation: true
 codex exec -m gpt-6.2-astra -s read-only - < "$prompt"
 
 # Claude Fable
-claude -p --model fable "$(cat "$prompt")"
+claude -p --model fable < "$prompt"
 
 # Gemini Carbon (Antigravity CLI)
-agy --model gemini-4-carbon-high --print-timeout 300s -p "$(cat "$prompt")"
+agy --model gemini-4-carbon-high --print-timeout 300s -p < "$prompt"
 ```
 
 実装、調査、検証の委譲は次のコマンドを使う。
 
 ```sh
 # Claude Code
-claude -p "$(cat "$prompt")"
+claude -p < "$prompt"
 
 # Codex（コードレビュー特化なら codex exec review も使える）
 codex exec - < "$prompt"
 
 # Antigravity CLI
-agy --print-timeout 300s -p "$(cat "$prompt")"
+agy --print-timeout 300s -p < "$prompt"
 ```
 
 同一 worktree で同時に複数の書き込み系エージェントを走らせない。並列に試す場合や作業中の未コミット変更と衝突する場合は、`git worktree add`（または `claude -w`、`codex exec --worktree`）で一時 worktree を分離するか、`ws-mode` に切り替える。
