@@ -176,7 +176,7 @@ install_npm_globals() {
   while IFS= read -r package; do
     case "$package" in
       "@openai/codex")
-        command_exists codex && continue
+        command_exists codex && codex plugin --help >/dev/null 2>&1 && continue
         ;;
     esac
     packages+=("$package")
