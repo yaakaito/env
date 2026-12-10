@@ -74,6 +74,9 @@ disable-model-invocation: true
 自身の sandbox が通信や CLI 設定ファイルの読み込みを拒否する場合は、sandbox 外での実行に必要な制限解除、送信先、委譲プロンプトに含まれる対象ファイルや判明した事実などの送信内容をユーザーに明示し、承認を得る。
 承認されるまでは sandbox 外で実行せず、承認後も対象の CLI 呼び出しだけを sandbox の外で実行する。
 
+`agy` の例は短いプロンプト専用で、`-p` の引数に本文を渡す。
+長いプロンプトは引数長の制限を避けるため、自身以外の `claude` または `codex` を選び、下記の標準入力を使う例で渡す。
+
 設計相談（読み取り専用で案の盲点、不変条件の破綻、より単純な代替案を批評させる）は次のコマンドを使う。
 
 ```sh
@@ -84,7 +87,7 @@ codex exec -m gpt-6.2-astra -s read-only - < "$prompt"
 claude -p --model fable < "$prompt"
 
 # Gemini Carbon (Antigravity CLI)
-agy --model gemini-4-carbon-high --print-timeout 300s -p < "$prompt"
+agy --model gemini-4-carbon-high --print-timeout 300s -p "$(cat "$prompt")"
 ```
 
 実装、調査、検証の委譲は次のコマンドを使う。
@@ -97,7 +100,7 @@ claude -p < "$prompt"
 codex exec - < "$prompt"
 
 # Antigravity CLI
-agy --print-timeout 300s -p < "$prompt"
+agy --print-timeout 300s -p "$(cat "$prompt")"
 ```
 
 同一 worktree で同時に複数の書き込み系エージェントを走らせない。並列に試す場合や作業中の未コミット変更と衝突する場合は、`git worktree add`（または `claude -w`、`codex exec --worktree`）で一時 worktree を分離するか、`ws-mode` に切り替える。
