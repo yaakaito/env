@@ -13,7 +13,8 @@ spawn する前に、共通の課題定義と比較用の評価軸を分けて�
 
 ## 2. 一斉 `editor spawn`
 
-すべての候補を同じ分岐元から起動する。Thread 名は `<type>/<slug>-claude`、`<type>/<slug>-codex`、`<type>/<slug>-agy` のようにエージェントが区別できる名前にする。
+すべての候補を同じ分岐元から起動し、そのコミット SHA を記録する。
+Thread 名は `<type>/<slug>-claude`、`<type>/<slug>-codex`、`<type>/<slug>-agy` のようにエージェントが区別できる名前にする。
 
 各候補のプロンプトは、共通タスク仕様に加えて完了条件を次の形に揃える。
 
@@ -26,7 +27,9 @@ spawn する前に、共通の課題定義と比較用の評価軸を分けて�
 
 合図を受けたら、すべての候補の `worktree` をコーディネーター自身が端から端まで確認する。自己申告の要約だけを信用しない。
 
-- `git -C "<worktree>" status`、`git -C "<worktree>" diff`、`git -C "<worktree>" log` で実際のコード形状と変更量を読む。
+- `git -C "<worktree>" status --untracked-files=all` で未追跡ファイルを確認し、その内容も読む。
+- `git -C "<worktree>" diff` で未ステージの変更、`git -C "<worktree>" diff --cached` でステージ済みの変更を読む。
+- `git -C "<worktree>" log <分岐元の SHA>..HEAD` で候補のコミット履歴、`git -C "<worktree>" diff <分岐元の SHA> HEAD` で分岐元からのコミット差分を読む。
 - 決定論的なチェック（テストやビルドが実際に通っているか、要件を満たしているか）を先に確認する。
 - 判断が拮抗する場合や客観的なセカンドオピニオンが必要な場合は、コーディネーター自身とは異なるベンダーの上位モデル（`codex exec -m gpt-6.2-astra`、`claude -p --model fable`、`agy --model gemini-4-carbon-high -p`）に、エージェント名を伏せた中立ラベル（候補 A、候補 B、候補 C）で各差分と評価軸を渡して採点させる。
 
