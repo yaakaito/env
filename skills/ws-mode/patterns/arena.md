@@ -14,7 +14,8 @@ spawn する前に、共通の課題定義と比較用の評価軸を分けて�
 ## 2. 一斉 `editor spawn`
 
 候補の起動前に分岐元のコミット SHA を確定し、`git branch "ws-arena/<slug>-base" "<分岐元の SHA>"` で専用のローカルブランチに固定する。
-その SHA を比較用に記録し、全候補の `editor spawn` に同じ `--base "ws-arena/<slug>-base"` を指定する。
+同名のブランチが既にある場合は既存ブランチを変更せず、`ws-arena/<slug>-base-2`、`ws-arena/<slug>-base-3` のように未使用の名前を選び、確定した分岐元の SHA で作成する。
+その SHA と作成した基点ブランチ名を比較用に記録し、全候補の `editor spawn` に同じ `--base "<作成した基点ブランチ名>"` を指定する。
 全候補の起動が終わるまで、この基点ブランチを更新しない。
 Thread 名は `<type>/<slug>-claude`、`<type>/<slug>-codex`、`<type>/<slug>-agy` のようにエージェントが区別できる名前にする。
 
