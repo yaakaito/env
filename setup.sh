@@ -176,12 +176,33 @@ install_npm_globals() {
   while IFS= read -r package; do
     case "$package" in
       "@openai/codex")
-        command_exists codex && continue
+        command_exists codex && codex plugin --help >/dev/null 2>&1 && continue
         ;;
     esac
     packages+=("$package")
   done < <(manifest npm_globals)
   [ "${#packages[@]}" -eq 0 ] || npm install -g "${packages[@]}"
+}
+
+add_codex_plugins() {
+  local entry
+  export PATH="$HOME/.local/bin:$PATH"
+  while IFS= read -r entry; do
+    codex plugin marketplace add "$entry"
+  done < <(manifest codex_marketplaces)
+  while IFS= read -r entry; do
+    codex plugin add "$entry"
+  done < <(manifest codex_plugins)
+}
+
+add_agy_plugins() {
+  local entry
+  export PATH="$HOME/.local/bin:$PATH"
+  # setup.yaml does not install agy itself; skip on terminals without it.
+  command_exists agy || return 0
+  while IFS= read -r entry; do
+    agy plugin install "$entry"
+  done < <(manifest agy_plugins)
 }
 
 run_commands() {
@@ -207,4 +228,6 @@ install_remote_skills
 run_commands installers
 add_claude_plugins
 install_npm_globals
+add_codex_plugins
+add_agy_plugins
 run_commands run

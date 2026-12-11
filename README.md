@@ -123,18 +123,19 @@ Claude.ai などスキルを zip でアップロードする環境向けに、`m
 | ---------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
 | adr-writer                   | [adr-writer.zip](https://github.com/yaakaito/env/releases/download/skills/adr-writer.zip)                                     |
 | agents-md                    | [agents-md.zip](https://github.com/yaakaito/env/releases/download/skills/agents-md.zip)                                       |
+| dev-mode                     | [dev-mode.zip](https://github.com/yaakaito/env/releases/download/skills/dev-mode.zip)                                         |
 | dig                          | [dig.zip](https://github.com/yaakaito/env/releases/download/skills/dig.zip)                                                   |
 | discuss                      | [discuss.zip](https://github.com/yaakaito/env/releases/download/skills/discuss.zip)                                           |
 | gh-stack-reconcile           | [gh-stack-reconcile.zip](https://github.com/yaakaito/env/releases/download/skills/gh-stack-reconcile.zip)                     |
 | github-create-pr             | [github-create-pr.zip](https://github.com/yaakaito/env/releases/download/skills/github-create-pr.zip)                         |
 | github-create-umbrella-issue | [github-create-umbrella-issue.zip](https://github.com/yaakaito/env/releases/download/skills/github-create-umbrella-issue.zip) |
 | github-fix-failed-workflow   | [github-fix-failed-workflow.zip](https://github.com/yaakaito/env/releases/download/skills/github-fix-failed-workflow.zip)     |
-| orchestrate                  | [orchestrate.zip](https://github.com/yaakaito/env/releases/download/skills/orchestrate.zip)                                   |
 | research                     | [research.zip](https://github.com/yaakaito/env/releases/download/skills/research.zip)                                         |
 | spawn-agy                    | [spawn-agy.zip](https://github.com/yaakaito/env/releases/download/skills/spawn-agy.zip)                                       |
 | spawn-claude                 | [spawn-claude.zip](https://github.com/yaakaito/env/releases/download/skills/spawn-claude.zip)                                 |
 | spawn-codex                  | [spawn-codex.zip](https://github.com/yaakaito/env/releases/download/skills/spawn-codex.zip)                                   |
 | writing-tech-text            | [writing-tech-text.zip](https://github.com/yaakaito/env/releases/download/skills/writing-tech-text.zip)                       |
+| ws-mode                      | [ws-mode.zip](https://github.com/yaakaito/env/releases/download/skills/ws-mode.zip)                                           |
 
 ローカルでは `bin/build-skill-zips` で `dist/skills/` に同じ zip を作れます。
 
