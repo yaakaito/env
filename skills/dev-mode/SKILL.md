@@ -121,6 +121,9 @@ agy --print-timeout 300s -p "$(cat "$prompt")"
 2. 記録した HEAD を基点に一時 worktree を作り、入力パッチが空でない場合だけ `git apply --check` で確認してから適用する。
    空の場合は確認と適用を省略し、未追跡ファイルだけの場合も相対パスと権限を保って配置する。
    必要な submodule は一時 worktree 内で `git submodule update --init -- <対象パス>` により初期化し、記録した各 submodule の HEAD に合わせる。
+   URL に接続できず初期化に失敗した場合は、一時 worktree の親リポジトリで `git -c protocol.file.allow=always -c 'submodule.<名前>.url=<元のローカル submodule の絶対パス>' submodule update --init -- '<対象パス>'` を実行してから、記録した HEAD に合わせる。
+   `<名前>` は `.gitmodules` で対象パスに対応する submodule 名を使う。
+   URL の上書きとローカル取得の許可はこのコマンドだけに限定し、元のリポジトリの設定を書き換えない。
    コミットがなければ元のローカル submodule から取得する。
    各 submodule 内でも空でない入力パッチだけを確認して適用し、未追跡ファイルを相対パスと権限を保って配置する。
    必要な入れ子の submodule にも同じ手順を適用する。
