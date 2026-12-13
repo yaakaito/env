@@ -201,7 +201,7 @@ add_agy_plugins() {
   # setup.yaml does not install agy itself; skip on terminals without it.
   command_exists agy || return 0
   while IFS= read -r entry; do
-    agy plugin install "$entry"
+    agy plugin install "$(expand_home "$entry")"
   done < <(manifest agy_plugins)
 }
 

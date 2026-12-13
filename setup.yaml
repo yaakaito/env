@@ -36,6 +36,7 @@ dirs:
 git_clones:
   - https://github.com/zsh-users/zsh-autosuggestions -> ~/.zsh/zsh-autosuggestions
   - https://github.com/zsh-users/zsh-syntax-highlighting.git -> ~/.zsh/zsh-syntax-highlighting
+  - https://github.com/cursor/plugins.git -> ~/.cache/cursor-plugins
 
 # Appended to ${ZDOTDIR:-$HOME}/.zshrc as `source <entry>` unless the exact
 # line is already present. `~` is kept literal so zsh expands it at run time.
@@ -106,4 +107,4 @@ codex_plugins:
 
 # Installed with `agy plugin install` when `agy` is available.
 agy_plugins:
-  - https://github.com/cursor/plugins/tree/main/pstack
+  - ~/.cache/cursor-plugins/pstack
