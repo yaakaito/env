@@ -30,6 +30,8 @@
 | `installers` / `run`                     | 順序どおり実行するコマンド(CLI インストール、事後設定)                                     |
 | `claude_marketplaces` / `claude_plugins` | `claude plugin marketplace add` / `claude plugin install` の対象                           |
 | `npm_globals`                            | `npm install -g` でインストールするパッケージ                                              |
+| `codex_marketplaces` / `codex_plugins`   | `codex plugin marketplace add` / `codex plugin add` の対象                                 |
+| `agy_plugins`                            | `agy` が入っている端末で `agy plugin install` する対象                                     |
 
 ## Targets that need extra care
 
@@ -43,7 +45,7 @@
 
 ## External install / side effects
 
-`installers` / `run` / `apt_packages` / `npm_globals` / `claude_*` の各セクションは、ネットワークや sudo を使って端末状態を変更する。これらは同期作業中に勝手に再実行しない。必要性、既存状態、ネットワーク・権限影響を確認してから実施する。
+`installers` / `run` / `apt_packages` / `npm_globals` / `claude_*` / `codex_*` / `agy_*` の各セクションは、ネットワークや sudo を使って端末状態を変更する。これらは同期作業中に勝手に再実行しない。必要性、既存状態、ネットワーク・権限影響を確認してから実施する。
 
 ## Skill locations
 
