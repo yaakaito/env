@@ -24,7 +24,7 @@ jobs:
     steps:
       # 古い ref の手動実行や再実行でもリリースを巻き戻さないよう、常に main の最新から作る
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           ref: main
 
