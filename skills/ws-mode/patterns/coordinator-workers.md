@@ -120,9 +120,13 @@ done
 
 出力されたイベントごとに次の処理を行う。
 
-- `mergeable <branch> <PR 番号>`: `gh pr view <PR 番号> --json state,baseRefName,mergeStateStatus,latestReviews` で状態を確かめ直し、`gh pr merge <PR 番号> --squash`（squash 不可のリポジトリでは許可された方式）で merge する。worktree がブランチを使用中のため `--delete-branch` は付けない。merge に失敗したら理由をユーザーに伝え、そのブランチを監視から外す。
+- `mergeable <branch> <PR 番号>`: `gh pr view <PR 番号> --json state,baseRefName,mergeStateStatus,latestReviews` で状態を確かめ直し、`gh pr merge <PR 番号> --squash`（squash 不可のリポジトリでは許可された方式）で merge する。worktree がブランチを使用中のため `--delete-branch` は付けない。
+  merge に成功したら、同じブランチと PR 番号で次の `merged` の処理を行い、上層 PR の確認と依存する後続の spawn まで進める。
+  merge に失敗したら理由をユーザーに伝え、そのブランチを監視から外す。
 - `merged <branch> <PR 番号>`: `gh pr list --base "<branch>" --state open` でそのブランチを親にした stack の上層 PR が残っていないか確かめる。残っていれば完了とせずユーザーに伝え、依存する後続は spawn しない。残っていなければ完了とし、issue 由来で issue が open のままなら PR リンクをコメントして close し、「3. ワーカーを spawn する」に戻る。
 - `closed <branch> <PR 番号>`: merge されずに close されたことをユーザーに伝え、依存する後続は spawn せず他の独立タスクだけ進める。
+
+出力されたイベントをすべて処理したら、残りの監視対象ブランチと新たに spawn したブランチで監視を再開する。
 
 ## 5. 完了報告
 
