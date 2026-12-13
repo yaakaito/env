@@ -123,7 +123,13 @@ done
 出力されたイベントごとに次の処理を行う。
 
 - `mergeable <branch> <PR 番号>`: `gh pr view <PR 番号> --json state,baseRefName,mergeStateStatus,latestReviews` で状態を確かめ直し、`gh pr merge <PR 番号> --squash`（squash 不可のリポジトリでは許可された方式）で merge する。worktree がブランチを使用中のため `--delete-branch` は付けない。
-  merge に成功したら、同じブランチと PR 番号で次の `merged` の処理を行い、上層 PR の確認と依存する後続の spawn まで進める。
+  コマンドが成功しても、[merge queue への追加や auto-merge の有効化だけの場合がある](https://cli.github.com/manual/gh_pr_merge)ため、完了とは扱わない。
+  同じブランチと PR 番号を控え、そのブランチは上記の監視コマンドから外し、`gh api graphql` で対象の `PullRequest` の `state`、`mergeQueueEntry { id }`、`autoMergeRequest { enabledAt }` を直後から 60 秒間隔で取得する。他のブランチの監視も続ける。
+  `state` が `MERGED` と確認できた場合だけ、控えたブランチと PR 番号で次の `merged` の処理を行い、上層 PR の確認と依存する後続の spawn まで進める。
+  `OPEN` で queue 内または auto-merge 待ちなら監視を続け、issue の close と依存する後続の spawn は行わない。
+  一度取得できた `mergeQueueEntry` が `OPEN` のまま `null` になった場合は queue からの除外として扱う。queue に入る前でも `OPEN` で `mergeQueueEntry` と `autoMergeRequest` がともに `null` なら待機が解除されたものとして扱う。
+  除外や待機解除はユーザーに伝え、その PR の監視を止める。自動で再投入せず、依存する後続は spawn せず他の独立タスクだけ進める。
+  `CLOSED` なら同じブランチと PR 番号で次の `closed` の処理を行う。取得エラーや `PullRequest` の `null` 応答で状態を確認できない場合は完了処理をせず、監視を再試行する。
   merge に失敗したら理由をユーザーに伝え、そのブランチを監視から外す。
 - `merged <branch> <PR 番号>`: `gh pr list --base "<branch>" --state open` でそのブランチを親にした stack の上層 PR が残っていないか確かめる。残っていれば完了とせずユーザーに伝え、依存する後続は spawn しない。残っていなければ完了とし、issue 由来で issue が open のままなら PR リンクをコメントして close し、「3. ワーカーを spawn する」に戻る。
 - `closed <branch> <PR 番号>`: merge されずに close されたことをユーザーに伝え、依存する後続は spawn せず他の独立タスクだけ進める。
