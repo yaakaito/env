@@ -84,6 +84,7 @@ spawn 時のプロンプトには、コーディネーターが引き継ぎ確�
 取得後は各 submodule 内で `git checkout --detach <記録した HEAD>` を実行し、記録した HEAD に合わせる。
 index 用パッチを適用する前に、追加・更新する各 gitlink が指す入れ子の submodule も上記の手順で初期化し、その中で `git cat-file -e "<復元後の commit>^{commit}"` により object の存在を確認する。
 存在しなければ、その入れ子の submodule 内で `git fetch "<先行 worktree>/<入れ子の submodule のパス>" <復元後の commit>` により取得して再確認し、取得や確認に失敗した場合は index の復元を止める。
+object の存在を確認したら、index 用パッチが新規追加する gitlink のうち、初期化のために一時登録したものだけを、その gitlink を含むリポジトリ内で `git update-index --force-remove -- <対象パス>` により index から外す（submodule の作業ツリーは残す）。
 各 submodule 内では、空でない index 用パッチを `git apply --cached --check <index 用パッチ>` の成功後に `git apply --cached <index 用パッチ>` で index に復元する。
 作業ツリー用の空でないパッチは `git apply --check` の成功後に通常の `git apply` で適用し、必要な未追跡ファイルを相対パスと権限を保ってコピーする。
 入れ子の submodule も同じ順序で復元する。
