@@ -19,9 +19,10 @@ spawn する前に、共通の課題定義と比較用の評価軸を分けて�
 基点を固定する前に、現在の worktree のステージ済み、未ステージ、未追跡の変更を確認し、タスクの前提となる変更を特定する。
 必要な変更は分岐元のコミットに含めるか、一時パッチとして保存して全候補の worktree に同じ内容を適用するかを決める。
 パッチには未追跡ファイルを含め、必要な変更をすべて収める。
-前提変更に submodule が含まれる場合は、[Coordinator + Workers の「4A. 合図ベースで進める場合」](coordinator-workers.md#4a-合図ベースで進める場合方式-a)に従い、各 submodule のパスと実際の HEAD、gitlink の index 上の commit（親リポジトリの `git ls-files --stage -- <対象パス>` で確認）、内部の追跡済み変更のパッチ、必要な未追跡ファイルを記録する。
+前提変更に submodule が含まれる場合は、[Coordinator + Workers の「4A. 合図ベースで進める場合」](coordinator-workers.md#4a-合図ベースで進める場合方式-a)に従い、各 submodule のパスと実際の HEAD、gitlink の index 上の状態（親リポジトリの `git ls-files --stage -- <対象パス>` で commit または不在を確認）、内部の作業ツリー用と index 用の独立した追跡済み変更のパッチ、必要な未追跡ファイルを記録する。
 入れ子の submodule も対象とし、各候補の worktree で初期化して記録した HEAD に合わせ、内部のパッチと未追跡ファイルを復元する。
-各 submodule の親リポジトリで `git update-index --add --cacheinfo 160000,<記録した index 上の commit>,<対象パス>` を実行し、親 HEAD と index の間にあった必要な gitlink のステージ済み変更も復元する。
+各 submodule の親リポジトリで、記録した index に gitlink があれば `git update-index --add --cacheinfo 160000,<記録した index 上の commit>,<対象パス>` を実行する。
+不在だった場合は `git update-index --force-remove -- <対象パス>` で index から削除し、必要な gitlink のステージ済み削除も復元する（作業ツリーの submodule は残す）。
 親リポジトリのパッチに含まれる gitlink だけでは、submodule の HEAD と内部ファイルは復元されない。
 そのうえで分岐元のコミット SHA を確定し、`git branch "ws-arena/<slug>-base" "<分岐元の SHA>"` で専用のローカルブランチに固定する。
 同名のブランチが既にある場合は既存ブランチを変更せず、`ws-arena/<slug>-base-2`、`ws-arena/<slug>-base-3` のように未使用の名前を選び、確定した分岐元の SHA で作成する。
@@ -36,7 +37,7 @@ Thread 名は `<type>/<slug>-claude`、`<type>/<slug>-codex`、`<type>/<slug>-ag
 
 パッチで引き継ぐ場合は、コーディネーターが全候補への適用と確認を終えて開始を指示するまで、ファイルを変更せず待機するよう全候補のプロンプトに明記する。
 起動後、コーディネーターが全候補の worktree に同じパッチを適用し、対象の submodule があれば上記の手順で復元する。
-各 submodule の実際の HEAD、gitlink の index 上の commit、内部の差分と未追跡ファイルも照合し、必要な変更が揃ったことを確認してから、全候補に開始を指示する。
+各 submodule の実際の HEAD、gitlink の index 上の commit または不在、内部の作業ツリーと index の差分と未追跡ファイルも照合し、必要な変更が揃ったことを確認してから、全候補に開始を指示する。
 
 起動後、候補ごとの `エージェント / Thread 名 / branch / worktree` を一覧でユーザーに報告し、指定された同期方法に従って待つ。
 
@@ -63,7 +64,7 @@ Thread 名は `<type>/<slug>-claude`、`<type>/<slug>-codex`、`<type>/<slug>-ag
 比較表、推奨するベース候補と理由、他候補から移植（Graft）すべき要素をユーザーに提示する。承認を得たら、ベース候補のブランチ上で（機械的な貼り付けではなくベースの設計思想に馴染む形で）移植と再検証を行うか、`--base "<ベース候補の branch>"` で仕上げ用の Thread を spawn する。
 新しい Thread を作る場合、`--base` はブランチの HEAD commit から分岐するため、必要な未コミット変更は先にベース候補の worktree で commit するか、一時パッチとして保存して新しい worktree に適用する。
 パッチで引き継ぐ場合は、ステージ済み、未ステージ、未追跡の必要な変更をすべて含める。
-ベース候補に必要な submodule の状態（引き継いだ前提変更を含む）がある場合は、手順 2 と同じ方法で、入れ子も含めて実際の HEAD、gitlink の index 上の commit、内部の追跡済み変更のパッチ、必要な未追跡ファイルを記録する。
+ベース候補に必要な submodule の状態（引き継いだ前提変更を含む）がある場合は、手順 2 と同じ方法で、入れ子も含めて実際の HEAD、gitlink の index 上の commit または不在、内部の作業ツリー用と index 用の独立した追跡済み変更のパッチ、必要な未追跡ファイルを記録する。
 spawn 時のプロンプトには、コーディネーターがパッチ適用と引き継ぎ確認を終えて開始を指示するまで、ファイルの変更や仕上げ作業をせず待機するよう明記する。
-コーディネーターが新しい worktree にパッチを適用し、対象の submodule も手順 2 と同じ方法で初期化、復元して、実際の HEAD、gitlink の index 上の commit、内部の差分と未追跡ファイルをベース候補の状態と照合する。
+コーディネーターが新しい worktree にパッチを適用し、対象の submodule も手順 2 と同じ方法で初期化、復元して、実際の HEAD、gitlink の index 上の commit または不在、内部の作業ツリーと index の差分と未追跡ファイルをベース候補の状態と照合する。
 必要な変更が揃ったことを確認してから、手順 1 で決めた経路で仕上げエージェントに開始を指示する。

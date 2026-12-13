@@ -71,6 +71,7 @@ spawn を始める前に次を示し、承認と進行方法の指定を受け�
 `--base` は親ブランチの HEAD commit から分岐するため、必要な未コミット変更は先に先行タスクの worktree で commit するか、一時パッチとして保存して新しい worktree に適用する。
 パッチで引き継ぐ場合は、`git -C "<先行 worktree>" diff --binary HEAD -- <対象パス> > <パッチファイル>` で必要な追跡済み変更を保存し、必要な未追跡ファイルの一覧も控える。
 対象に submodule がある場合は、そのパスと実際の HEAD を記録し、内部の必要な追跡済み変更を submodule 内の `git diff --binary HEAD -- <対象パス>` で別のパッチに保存する。
+内部の index にだけ存在する変更も残すため、submodule 内の `git diff --cached --binary HEAD -- <対象パス>` も独立したパッチに保存する。
 内部の必要な未追跡ファイルも別途控え、入れ子の submodule にも同じ手順を適用する。
 親リポジトリのパッチに含まれる gitlink だけでは、submodule の HEAD と内部ファイルは復元されない。
 spawn 時のプロンプトには、コーディネーターが引き継ぎ確認を終えて開始を指示するまで、ファイルの変更や依存サブタスクの作業をせず待機するよう明記する。
@@ -80,11 +81,12 @@ spawn 時のプロンプトには、コーディネーターが引き継ぎ確�
 初期化に失敗し、対象パスに Git リポジトリがまだなければ、先行 worktree のローカル submodule を取得元として `git clone --no-hardlinks --no-checkout "<先行 worktree>/<対象パス>" "<新 worktree>/<対象パス>"` で作成する。
 初期化途中のリポジトリがある場合も含め、記録した HEAD の commit がなければ、その submodule 内で `git fetch "<先行 worktree>/<対象パス>" <記録した HEAD>` により取得する。
 取得後は各 submodule 内で `git checkout --detach <記録した HEAD>` を実行し、記録した HEAD に合わせる。
-各 submodule 内でも空でないパッチだけを `git apply --check` の成功後に適用し、必要な未追跡ファイルを相対パスと権限を保ってコピーする。
+各 submodule 内では、空でない index 用パッチを `git apply --cached --check <index 用パッチ>` の成功後に `git apply --cached <index 用パッチ>` で index に復元する。
+作業ツリー用の空でないパッチは `git apply --check` の成功後に通常の `git apply` で適用し、必要な未追跡ファイルを相対パスと権限を保ってコピーする。
 入れ子の submodule も同じ順序で復元する。
 新しい worktree の `git status --untracked-files=all`、`git diff`、`git diff --cached` と未追跡ファイルの内容を確認し、先行 worktree で確認した必要な変更と照合する。
 通常の `git apply` はステージ状態を再現しないため、元のステージ済み変更も未ステージの差分として確認する（初期化のために登録した新規 gitlink はステージ済みになる）。
-各 submodule の実際の HEAD と内部の差分、未追跡ファイルも照合する。
+各 submodule の実際の HEAD と内部の `git diff HEAD`、`git diff --cached HEAD`、未追跡ファイルも照合する（内部の index 用パッチはステージ状態を保って復元される）。
 必要な変更が揃っていなければ開始を指示せず、上記の復元手順で不足分を反映して再照合し、揃ったことを確認してからワーカーに開始を指示する。
 
 ## 4B. PR 監視と自動 merge で進める場合（方式 B）
