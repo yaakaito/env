@@ -1,6 +1,6 @@
 ---
 name: dev-mode
-description: 自分用の開発モード。タスクを厳選した playbook に当てはめ、実装や調査は同じハーネスの subagent に任せ、設計案と検証のセカンドオピニオンは別のハーネスの CLI に求めながら検証済みの変更に仕上げる。/dev-mode や $dev-mode、「dev-mode で進めて」と指定されたときに使う。
+description: 自分用の開発モード。タスクを厳選した playbook に当てはめ、実装や調査は同じハーネスの subagent に任せ、設計案のレビューは複数モデルの CLI に、検証のセカンドオピニオンは別のハーネスの CLI に求めながら検証済みの変更に仕上げる。/dev-mode や $dev-mode、「dev-mode で進めて」と指定されたときに使う。
 user-invocable: true
 disable-model-invocation: true
 ---
@@ -8,14 +8,14 @@ disable-model-invocation: true
 # dev-mode
 
 このスキルを受け取ったエージェント自身が進行役となり、ゴール定義、設計判断、差分の監査、最終検証に責任を持つ。
-まとまった実装と広い探索は自身のハーネスの subagent に任せ、設計の相談と独立した検証は自身とは異なるハーネスの CLI 非対話実行にセカンドオピニオンとして求める。メインの会話には判断と根拠だけを残す。
+まとまった実装と広い探索は自身のハーネスの subagent に任せ、設計のレビューは [models.md](models.md) の `design consultation` に定義した全モデルの CLI 非対話実行に、独立した検証は自身とは異なるハーネスの CLI 非対話実行に求める。メインの会話には判断と根拠だけを残す。
 
 ## 譲れない行動規則
 
 - **最初の応答**: ユーザーのゴールと、それを満たす最小の変更を 1〜2 文で言い換えてから作業に入る。委譲プロンプト、PR の概要、完了報告の冒頭にもこのゴールを置く。
 - **動かして決められる分岐**: 実験や計測で決着できる技術的な分岐はユーザーに聞かず、[playbooks/prototype.md](playbooks/prototype.md) に従って最小のプロトタイプや検証スクリプトで決める。
-- **設計と壁打ち**: コードを書く前にデータ構造と境界を決める。関数やモジュールの境界をまたぐ変更、状態管理、複数の設計案がある判断では、まず自分の案を立てたあと、[models.md](models.md) の `design consultation` に定義した自身以外のモデルに相談してから進める（「別エージェントへの委譲」に従う）。要件の深掘りには `dig`、議論には `discuss`、外部事例の調査には `research`、決定の記録には `adr-writer` を使う。
-- **委譲時の共通契約**: subagent や別のハーネスの CLI を呼ぶときは、プロンプトの 1 行目を `最初に <このスキルのフォルダの絶対パス>/worker.md を読むこと。` にする。
+- **設計と壁打ち**: コードを書く前にデータ構造と境界を決める。関数やモジュールの境界をまたぐ変更、状態管理、複数の設計案がある判断では、まず自分の案を立てたあと、[models.md](models.md) の `design consultation` に定義したすべてのモデルから設計レビューを受けてから進める（「別エージェントへの委譲」に従う）。要件の深掘りには `dig`、議論には `discuss`、外部事例の調査には `research`、決定の記録には `adr-writer` を使う。
+- **委譲時の共通契約**: subagent や CLI 非対話実行を呼ぶときは、プロンプトの 1 行目を `最初に <このスキルのフォルダの絶対パス>/worker.md を読むこと。` にする。
 - **成果物ごとの役割**: コードは How、テストは What、コミットログは Why、コードコメントは Why not だけを書く。第三者が読む文書（PR 本文、ADR、design doc、README、記事、コードコメント）は `writing-tech-text` と `yomiyasu` で整える。
 - **PR と出荷**: PR の作成は `github-create-pr`、依存する複数 PR への分割は `gh-stack`、ローカルレビューから CI と bot レビュー対応までの進行は `agflo-ship` を使う。複数 Thread にまたがる分業、競合比較、レビュー引き継ぎが必要になったら `ws-mode` に切り替える。
 
@@ -56,7 +56,7 @@ disable-model-invocation: true
 
 実装、修正、広い調査、文書の下書きは、自身のハーネスの subagent（Claude Code なら Agent tool）に任せる。
 
-設計の相談と独立した検証はセカンドオピニオンとして扱い、自身が `claude`、`codex`、`agy` (Gemini) のどれで動いているかを踏まえ、**自身とは異なるハーネス** の CLI に求める。
+設計のレビューは [models.md](models.md) の `design consultation` に定義したすべてのモデルの CLI に求める（進行役と同じハーネスも除外しない）。独立した検証はセカンドオピニオンとして扱い、自身が `claude`、`codex`、`agy` (Gemini) のどれで動いているかを踏まえ、**自身とは異なるハーネス** の CLI に求める。
 
 ### モデルの割り当て
 
@@ -65,7 +65,7 @@ disable-model-invocation: true
 | ロール（`models.md`） | 用途 | 選び方 |
 | --- | --- | --- |
 | `subagents` | 実装、修正、広い調査、文書の下書き | 進行役と同じハーネスの subagent に適用する |
-| `design consultation` | 設計相談と壁打ち | 進行役と異なるハーネスから 1〜2 個を選ぶ |
+| `design consultation` | 設計レビューと壁打ち | 進行役と同じハーネスを含め、定義されたすべてを実行する |
 | `independent review` | 独立検証と敵対的レビュー | 進行役と異なるハーネスから優先順に 1 個を選ぶ |
 
 ### CLI の呼び出し手順
@@ -77,10 +77,14 @@ disable-model-invocation: true
 自身の sandbox が通信や CLI 設定ファイルの読み込みを拒否する場合は、sandbox 外での実行に必要な制限解除、送信先、委譲プロンプトに含まれる対象ファイルや判明した事実などの送信内容をユーザーに明示し、承認を得る。
 承認されるまでは sandbox 外で実行せず、承認後も対象の CLI 呼び出しだけを sandbox の外で実行する。
 
-`agy` の例は短いプロンプト専用で、`-p` の引数に本文を渡す。
-長いプロンプトは引数長の制限を避けるため、自身以外の `claude` または `codex` を選び、下記の標準入力を使う例で渡す。
+`agy` で短いプロンプトを渡すときは `-p` の引数に本文を直接渡す。
+長いプロンプトは引数長の制限を避けるため、`independent review` では自身以外の `claude` または `codex` を選んで下記の標準入力を使う例で渡し、`design consultation` で `agy` を呼ぶときは本文を展開せず一時ファイルを読む短い指示を渡す（`$prompt` は `agy` から読める絶対パスとし、レビューが完了するまで保持する）。
 
-設計相談（読み取り専用で案の盲点、不変条件の破綻、より単純な代替案を批評させる）は、[models.md](models.md) の `design consultation` で決めた `<model>` を使って次のコマンドを実行する（`default` のときは `-m` / `--model` を省略する）。
+```sh
+agy --model <model> --print-timeout 300s -p "最初に <このスキルのフォルダの絶対パス>/worker.md を読むこと。続けて $prompt を読み、そこに記した設計相談に回答すること。"
+```
+
+設計レビュー（読み取り専用で案の盲点、不変条件の破綻、より単純な代替案を批評させる）は、[models.md](models.md) の `design consultation` に定義されたすべての `<model>` に対して次のコマンドを実行する（`default` のときは `-m` / `--model` を省略する）。
 
 ```sh
 # Codex

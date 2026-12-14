@@ -9,5 +9,5 @@ dev-mode は単一セッション内でタスク種別ごとの playbook に沿�
 
 dev-mode では、`claude`、`codex`、`agy` をまたいで使う前提に合わせて次の点を調整している。
 
-- 実装と探索は自身のハーネスの subagent に任せ、設計相談と独立検証は自身とは異なるハーネスの CLI 非対話実行に割り当てる。
+- 実装と探索は自身のハーネスの subagent に任せ、設計レビューは [models.md](models.md) の `design consultation` に定義した全モデルの CLI 非対話実行に、独立検証は自身とは異なるハーネスの CLI 非対話実行に割り当てる。
 - モデル定義は端末側のルールファイルではなくリポジトリ内の [models.md](models.md) に置き、playbook は日常の開発で使う 6 種に絞っている。
