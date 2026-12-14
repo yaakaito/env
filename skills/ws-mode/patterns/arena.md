@@ -49,7 +49,7 @@ Thread 名は `<type>/<slug>-claude`、`<type>/<slug>-codex`、`<type>/<slug>-ag
 - `git -C "<worktree>" diff` で未ステージの変更、`git -C "<worktree>" diff --cached` でステージ済みの変更を読む。
 - `git -C "<worktree>" log <分岐元の SHA>..HEAD` で候補のコミット履歴、`git -C "<worktree>" diff <分岐元の SHA> HEAD` で分岐元からのコミット差分を読む。
 - 決定論的なチェック（テストやビルドが実際に通っているか、要件を満たしているか）を先に確認する。
-- 判断が拮抗する場合や客観的なセカンドオピニオンが必要な場合は、コーディネーター自身とは異なるベンダーの上位モデル（`codex exec -m gpt-6.2-astra`、`claude -p --model fable`、`agy --model gemini-4-carbon-high -p`）に、エージェント名を伏せた中立ラベル（候補 A、候補 B、候補 C）で各差分と評価軸を渡して採点させる。
+- 判断が拮抗する場合や客観的なセカンドオピニオンが必要な場合は、コーディネーター自身とは異なるベンダーの上位モデル（`codex exec -m gpt-6.3-astra`、`claude -p --model fable`、`agy --model gemini-4-carbon-high -p`）に、エージェント名を伏せた中立ラベル（候補 A、候補 B、候補 C）で各差分と評価軸を渡して採点させる。
 
 途中で出力を作れなかった候補があっても、残りの候補が 2 つ以上あれば比較を続け、脱落を記録する。
 
