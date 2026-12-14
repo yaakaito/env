@@ -14,7 +14,7 @@ disable-model-invocation: true
 
 - **最初の応答**: ユーザーのゴールと、それを満たす最小の変更を 1〜2 文で言い換えてから作業に入る。委譲プロンプト、PR の概要、完了報告の冒頭にもこのゴールを置く。
 - **動かして決められる分岐**: 実験や計測で決着できる技術的な分岐はユーザーに聞かず、[playbooks/prototype.md](playbooks/prototype.md) に従って最小のプロトタイプや検証スクリプトで決める。
-- **設計と壁打ち**: コードを書く前にデータ構造と境界を決める。関数やモジュールの境界をまたぐ変更、状態管理、複数の設計案がある判断では、まず自分の案を立てたあと、自身とは異なる上位モデルに相談してから進める（「別エージェントへの委譲」に従う）。要件の深掘りには `dig`、議論には `discuss`、外部事例の調査には `research`、決定の記録には `adr-writer` を使う。
+- **設計と壁打ち**: コードを書く前にデータ構造と境界を決める。関数やモジュールの境界をまたぐ変更、状態管理、複数の設計案がある判断では、まず自分の案を立てたあと、[models.md](models.md) の `design consultation` に定義した自身以外のモデルに相談してから進める（「別エージェントへの委譲」に従う）。要件の深掘りには `dig`、議論には `discuss`、外部事例の調査には `research`、決定の記録には `adr-writer` を使う。
 - **委譲時の共通契約**: subagent や別のハーネスの CLI を呼ぶときは、プロンプトの 1 行目を `最初に <このスキルのフォルダの絶対パス>/worker.md を読むこと。` にする。
 - **成果物ごとの役割**: コードは How、テストは What、コミットログは Why、コードコメントは Why not だけを書く。第三者が読む文書（PR 本文、ADR、design doc、README、記事、コードコメント）は `writing-tech-text` と `yomiyasu` で整える。
 - **PR と出荷**: PR の作成は `github-create-pr`、依存する複数 PR への分割は `gh-stack`、ローカルレビューから CI と bot レビュー対応までの進行は `agflo-ship` を使う。複数 Thread にまたがる分業、競合比較、レビュー引き継ぎが必要になったら `ws-mode` に切り替える。
@@ -58,12 +58,15 @@ disable-model-invocation: true
 
 設計の相談と独立した検証はセカンドオピニオンとして扱い、自身が `claude`、`codex`、`agy` (Gemini) のどれで動いているかを踏まえ、**自身とは異なるハーネス** の CLI に求める。
 
-### セカンドオピニオンの割り当て
+### モデルの割り当て
 
-| タスク種別 | 依頼先の優先順（自身と同じものは飛ばす） | モデルの扱い |
+委譲や相談の前に [models.md](models.md) を読み、ロールごとのモデル定義、優先順、フォールバック規則に従う。
+
+| ロール（`models.md`） | 用途 | 選び方 |
 | --- | --- | --- |
-| **設計相談と壁打ち** | `codex`、`claude`、`agy` のうち自身以外の 1〜2 個 | 上位モデルを明示指定する（下記コマンド参照） |
-| **独立検証と敵対的レビュー** | `codex` → `claude` → `agy` | 各 CLI の既定モデルを使う |
+| `subagents` | 実装、修正、広い調査、文書の下書き | 進行役と同じハーネスの subagent に適用する |
+| `design consultation` | 設計相談と壁打ち | 進行役と異なるハーネスから 1〜2 個を選ぶ |
+| `independent review` | 独立検証と敵対的レビュー | 進行役と異なるハーネスから優先順に 1 個を選ぶ |
 
 ### CLI の呼び出し手順
 
@@ -77,20 +80,20 @@ disable-model-invocation: true
 `agy` の例は短いプロンプト専用で、`-p` の引数に本文を渡す。
 長いプロンプトは引数長の制限を避けるため、自身以外の `claude` または `codex` を選び、下記の標準入力を使う例で渡す。
 
-設計相談（読み取り専用で案の盲点、不変条件の破綻、より単純な代替案を批評させる）は次のコマンドを使う。
+設計相談（読み取り専用で案の盲点、不変条件の破綻、より単純な代替案を批評させる）は、[models.md](models.md) の `design consultation` で決めた `<model>` を使って次のコマンドを実行する（`default` のときは `-m` / `--model` を省略する）。
 
 ```sh
-# Codex Astra
-codex exec -m gpt-6.2-astra -s read-only - < "$prompt"
+# Codex
+codex exec -m <model> -s read-only - < "$prompt"
 
-# Claude Fable
-claude -p --model fable < "$prompt"
+# Claude Code
+claude -p --model <model> < "$prompt"
 
-# Gemini Carbon (Antigravity CLI)
-agy --model gemini-4-carbon-high --print-timeout 300s -p "$(cat "$prompt")"
+# Antigravity CLI
+agy --model <model> --print-timeout 300s -p "$(cat "$prompt")"
 ```
 
-独立検証と敵対的レビューは次のコマンドを使う。
+独立検証と敵対的レビューは、[models.md](models.md) の `independent review` の定義に従い次のコマンドを実行する（明示モデルが指定されている場合は `-m <model>` または `--model <model>` を付ける）。
 
 ```sh
 # Claude Code
