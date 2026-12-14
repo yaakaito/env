@@ -11,4 +11,6 @@ dig では、grilling の質問表示例を次の回答形式に置き換えて�
 
 質問できる項目をすべて同じラウンドで提示し、回答後に次の質問を組み直す原則は変えない。
 
-grilling の著作権表示と MIT ライセンス全文は [LICENSE](LICENSE) に収録している。
+また、Lauren Tan (poteto) の [pstack](https://github.com/cursor/plugins/tree/main/pstack) に含まれる [sharpen](https://github.com/cursor/plugins/tree/main/pstack/skills/sharpen) と [reframe](https://github.com/cursor/plugins/tree/main/pstack/skills/reframe) も参考にしている。
+
+grilling の著作権表示と MIT ライセンス全文は [LICENSE.grilling](LICENSE.grilling) に収録している。
