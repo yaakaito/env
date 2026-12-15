@@ -1,7 +1,6 @@
 autoload -Uz compinit
 compinit
 
-# Do not suggest history entries that contain literal tab characters.
 if [[ -z ${ZSH_AUTOSUGGEST_HISTORY_IGNORE:-} ]]; then
   ZSH_AUTOSUGGEST_HISTORY_IGNORE=$'*\t*'
 fi
