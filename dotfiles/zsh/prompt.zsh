@@ -1,9 +1,3 @@
-# oh-my-zsh を使わないプロンプト。表示するのは以下だけ:
-#   [992 ms]                        <- 直前コマンドの実行時間
-#   /workspaces/aiblio (main*?) $   <- pwd と git ステータス(右端に現在時刻)
-#   …/foo/bar/baz (main) $          <- 4 階層以上は末尾 3 階層だけ表示
-# git ステータスの記号: + staged / * unstaged / ? untracked
-
 zmodload zsh/datetime
 autoload -Uz vcs_info add-zsh-hook
 
