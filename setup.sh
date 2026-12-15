@@ -7,6 +7,11 @@
 #   ./setup.sh --check  only validate setup.yaml against the repository
 set -euo pipefail
 
+if [ "$#" -gt 1 ] || { [ "$#" -eq 1 ] && [ "$1" != --check ]; }; then
+  echo "Usage: $0 [--check]" >&2
+  exit 1
+fi
+
 cd "$(dirname "$0")"
 
 MANIFEST=setup.yaml

@@ -10,7 +10,6 @@ fi
 
 # https://qiita.com/keisukee/items/9b815e56a173a281f42f
 
-# 過去に実行したコマンドを選択。ctrl-rにバインド
 function peco-select-history() {
   BUFFER=$(\history -n -r 1 | peco --query "$LBUFFER")
   CURSOR=$#BUFFER
@@ -19,7 +18,6 @@ function peco-select-history() {
 zle -N peco-select-history
 bindkey '^r' peco-select-history
 
-# search a destination from cdr list
 function peco-get-destination-from-cdr() {
   cdr -l | \
   sed -e 's/^[[:digit:]]*[[:blank:]]*//' | \
@@ -27,7 +25,6 @@ function peco-get-destination-from-cdr() {
 }
 
 
-### 過去に移動したことのあるディレクトリを選択。ctrl-uにバインド
 function peco-cdr() {
   local destination="$(peco-get-destination-from-cdr)"
   if [ -n "$destination" ]; then
