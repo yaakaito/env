@@ -1,0 +1,29 @@
+name: Build skill zips contract
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "bin/build-skill-zips"
+      - "tests/build-skill-zips-contract.sh"
+      - ".github/workflows/build-skill-zips-contract.yaml"
+  pull_request:
+    paths:
+      - "bin/build-skill-zips"
+      - "tests/build-skill-zips-contract.sh"
+      - ".github/workflows/build-skill-zips-contract.yaml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: build-skill-zips-contract-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - run: bash tests/build-skill-zips-contract.sh
