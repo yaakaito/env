@@ -17,7 +17,7 @@ disable-model-invocation: true
 - **設計と壁打ち**: コードを書く前にデータ構造と境界を決める。関数やモジュールの境界をまたぐ変更、状態管理、複数の設計案がある判断では、まず自分の案を立てたあと、[models.md](models.md) の `design consultation` に定義したすべてのモデルから設計レビューを受けてから進める（「別エージェントへの委譲」に従う）。要件の深掘りには `dig`、議論には `discuss`、外部事例の調査には `research`、決定の記録には `adr-writer` を使う。
 - **委譲時の共通契約**: subagent や CLI 非対話実行を呼ぶときは、プロンプトの 1 行目を `最初に <このスキルのフォルダの絶対パス>/worker.md を読むこと。` にする。
 - **成果物ごとの役割**: コードは How、テストは What、コミットログは Why、コードコメントは Why not だけを書く。第三者が読む文書（PR 本文、ADR、design doc、README、記事、コードコメント）は `writing-tech-text` と `yomiyasu` で整える。
-- **PR と出荷**: PR の作成は `github-create-pr`、依存する複数 PR への分割は `gh-stack`、ローカルレビューから CI と bot レビュー対応までの進行は `agflo-ship` を使う。複数 Thread にまたがる分業、競合比較、レビュー引き継ぎが必要になったら `ws-mode` に切り替える。
+- **PR と出荷**: PR の作成は `github-create-pr`、依存する複数 PR への分割は `gh-stack`、ローカルレビューから CI と bot レビュー対応までの進行は `agflo-ship` を使う。複数 Thread にまたがる分業、競合比較、レビュー引き継ぎが必要になったら `editor-coordinator-mode` に切り替える。
 
 ## 原則
 
@@ -108,7 +108,7 @@ codex exec - < "$prompt"
 agy --print-timeout 300s -p "$(cat "$prompt")"
 ```
 
-同一 worktree で同時に複数の書き込み系エージェントを走らせない。並列に試す場合や作業中の未コミット変更と衝突する場合は、`git worktree add`（または subagent の worktree 分離機能）で一時 worktree を分離するか、`ws-mode` に切り替える。
+同一 worktree で同時に複数の書き込み系エージェントを走らせない。並列に試す場合や作業中の未コミット変更と衝突する場合は、`git worktree add`（または subagent の worktree 分離機能）で一時 worktree を分離するか、`editor-coordinator-mode` に切り替える。
 
 一時 worktree を使う場合は、進行役が入力の受け渡しと結果の取込を行う。
 
