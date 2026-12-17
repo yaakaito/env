@@ -1,6 +1,6 @@
-# dev-mode Models
+# yaakaito-mode Models
 
-`dev-mode` の委譲先とセカンドオピニオンで使うモデルの単一ソース。
+`yaakaito-mode` の委譲先とセカンドオピニオンで使うモデルの単一ソース。
 利用するモデルや優先順を変更するときはこのファイルだけを編集する。
 
 ```text

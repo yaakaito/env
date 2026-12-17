@@ -55,7 +55,7 @@ prompt=$(mktemp "${TMPDIR:-/tmp}/ws-mode.XXXXXX")
 - **範囲**: 触ってよい範囲と触らない範囲
 - **完了条件**: どこまで進めるか（commit せずに報告、commit まで、レポートファイル書き出し、`agflo-ship` で PR 作成まで、など）
 
-ワーカーにも単一 Thread 内の厳密な開発規律を適用したい場合は、`/dev-mode` の使用または `dev-mode/worker.md` の参照をプロンプトに含めてよい。
+ワーカーにも単一 Thread 内の厳密な開発規律を適用したい場合は、`/yaakaito-mode` の使用または `yaakaito-mode/worker.md` の参照をプロンプトに含めてよい。
 
 ### 2. Thread を起動する
 

@@ -123,7 +123,6 @@ Claude.ai などスキルを zip でアップロードする環境向けに、`m
 | -------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
 | adr-writer                 | [adr-writer.zip](https://github.com/yaakaito/env/releases/download/skills/adr-writer.zip)                                 |
 | agents-md                  | [agents-md.zip](https://github.com/yaakaito/env/releases/download/skills/agents-md.zip)                                   |
-| dev-mode                   | [dev-mode.zip](https://github.com/yaakaito/env/releases/download/skills/dev-mode.zip)                                     |
 | dig                        | [dig.zip](https://github.com/yaakaito/env/releases/download/skills/dig.zip)                                               |
 | discuss                    | [discuss.zip](https://github.com/yaakaito/env/releases/download/skills/discuss.zip)                                       |
 | gh-stack-reconcile         | [gh-stack-reconcile.zip](https://github.com/yaakaito/env/releases/download/skills/gh-stack-reconcile.zip)                 |
@@ -136,6 +135,7 @@ Claude.ai などスキルを zip でアップロードする環境向けに、`m
 | spawn-codex                | [spawn-codex.zip](https://github.com/yaakaito/env/releases/download/skills/spawn-codex.zip)                               |
 | writing-tech-text          | [writing-tech-text.zip](https://github.com/yaakaito/env/releases/download/skills/writing-tech-text.zip)                   |
 | ws-mode                    | [ws-mode.zip](https://github.com/yaakaito/env/releases/download/skills/ws-mode.zip)                                       |
+| yaakaito-mode              | [yaakaito-mode.zip](https://github.com/yaakaito/env/releases/download/skills/yaakaito-mode.zip)                           |
 
 ローカルでは `bin/build-skill-zips` で `dist/skills/` に同じ zip を作れます。
 
