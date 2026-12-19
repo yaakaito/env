@@ -1,10 +1,4 @@
 #!/usr/bin/env bash
-# Applies setup.yaml to this terminal. setup.yaml is the single source of
-# truth: change what gets provisioned there, not here.
-#
-# Usage:
-#   ./setup.sh          validate setup.yaml, then provision the terminal
-#   ./setup.sh --check  only validate setup.yaml against the repository
 set -euo pipefail
 
 if [ "$#" -gt 1 ] || { [ "$#" -eq 1 ] && [ "$1" != --check ]; }; then
@@ -22,8 +16,6 @@ ZSHRC="${ZDOTDIR:-$HOME}/.zshrc"
   exit 1
 }
 
-# setup.yaml is a constrained YAML subset (top-level key holding a block list
-# of plain strings) so a fresh machine can read it without yq or Python.
 manifest() {
   awk -v section="$1" '
     /^[[:space:]]*#/ { next }
