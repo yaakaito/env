@@ -10,11 +10,9 @@
 #   - Quote values YAML cannot express as plain scalars (e.g. "@scope/pkg").
 #   - Full-line comments only; no inline comments after values.
 
-# apt packages installed with `sudo apt-get install -y`.
 apt_packages:
   - peco
 
-# Single files copied from the repository to the terminal.
 files:
   - dotfiles/.gitconfig -> ~/.gitconfig
   - dotfiles/.config/git/ignore -> ~/.config/git/ignore
@@ -25,14 +23,11 @@ files:
   - dotfiles/zsh/direnv.zsh -> ~/.zsh/direnv.zsh
   - dotfiles/zsh/prompt.zsh -> ~/.zsh/prompt.zsh
 
-# Directories merge-copied into the terminal. Files the terminal added on its
-# own are kept; files that exist on both sides are overwritten by the repo.
 dirs:
   - dotfiles/.claude -> ~/.claude
   - dotfiles/.codex -> ~/.codex
   - dotfiles/.gemini -> ~/.gemini
 
-# Repositories cloned only when the target directory does not exist yet.
 git_clones:
   - https://github.com/zsh-users/zsh-autosuggestions -> ~/.zsh/zsh-autosuggestions
   - https://github.com/zsh-users/zsh-syntax-highlighting.git -> ~/.zsh/zsh-syntax-highlighting
@@ -50,16 +45,12 @@ zshrc_source:
   - ~/.zsh/direnv.zsh
   - ~/.zsh/prompt.zsh
 
-# Skills from ./skills installed for an agent with
-# `gh skill install ./skills --from-local --scope user --force`.
 # "all" installs every skill for that agent (a skill literally named "all"
 # is not supported).
 skills:
   - all -> claude-code
   - all -> universal
 
-# Skills from other GitHub repositories, installed for an agent with
-# `gh skill install <repository> <skill> --scope user --force`.
 # Entries are "<owner/repo> <skill> -> <agent>".
 remote_skills:
   - github/gh-stack gh-stack -> claude-code
@@ -78,33 +69,27 @@ installers:
   - mkdir -p ~/.cache
   - command -v claude >/dev/null 2>&1 || [ -x "$HOME/.local/bin/claude" ] || curl -fsSL https://claude.ai/install.sh | bash
 
-# Added with `claude plugin marketplace add`.
 claude_marketplaces:
   - yaakaito/env
   - anthropics/claude-plugins-official
   - cursor/plugins
 
-# Installed with `claude plugin install`.
 claude_plugins:
   - typescript-lsp@claude-plugins-official
   - code-simplifier@claude-plugins-official
   - frontend-design@claude-plugins-official
   - pstack@cursor-plugins
 
-# Installed with `npm install -g`.
 npm_globals:
   - typescript-language-server
   - typescript
   - "@openai/codex"
 
-# Added with `codex plugin marketplace add`.
 codex_marketplaces:
   - cursor/plugins
 
-# Installed with `codex plugin add`.
 codex_plugins:
   - pstack@cursor-plugins
 
-# Installed with `agy plugin install` when `agy` is available.
 agy_plugins:
   - ~/.cache/cursor-plugins/pstack
