@@ -42,10 +42,30 @@ npx tiged "${REPO}/repository-template/.vscode" "${TARGET_DIR}/.vscode" --force
 
 # Download individual files from repository-template (skip if already exists)
 ROOT_FILES=("README.md" "CLAUDE.md" ".editorconfig" ".gitignore" ".env.example" "package.json" "bunfig.toml")
+DOWNLOAD_DIR=""
+trap 'if [[ -n "$DOWNLOAD_DIR" ]]; then rm -rf "$DOWNLOAD_DIR"; fi' EXIT
+trap 'exit 129' HUP
+trap 'exit 130' INT
+trap 'exit 143' TERM
 for FILE in "${ROOT_FILES[@]}"; do
-  if [[ ! -f "${TARGET_DIR}/${FILE}" ]]; then
+  if [[ ! -e "${TARGET_DIR}/${FILE}" && ! -L "${TARGET_DIR}/${FILE}" ]]; then
     echo "Downloading ${FILE}..."
-    curl -fsSL "https://raw.githubusercontent.com/${REPO}/main/repository-template/${FILE}" -o "${TARGET_DIR}/${FILE}" 2>/dev/null || true
+    if ! DOWNLOAD_DIR=$(mktemp -d "${TARGET_DIR}/.setup-repository.XXXXXX"); then
+      echo "Error: Failed to create a temporary directory for ${FILE}." >&2
+      exit 1
+    fi
+    if ! curl -fsSL "https://raw.githubusercontent.com/${REPO}/main/repository-template/${FILE}" -o "${DOWNLOAD_DIR}/${FILE}"; then
+      echo "Error: Failed to download ${FILE}." >&2
+      exit 1
+    fi
+    if ! mv -n "${DOWNLOAD_DIR}/${FILE}" "${TARGET_DIR}/"; then
+      if [[ ! -e "${TARGET_DIR}/${FILE}" && ! -L "${TARGET_DIR}/${FILE}" ]]; then
+        echo "Error: Failed to install ${FILE}." >&2
+        exit 1
+      fi
+    fi
+    rm -rf "$DOWNLOAD_DIR"
+    DOWNLOAD_DIR=""
   fi
 done
 

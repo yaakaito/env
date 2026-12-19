@@ -19,3 +19,5 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - run: bash tests/setup-contract.sh
+      - run: bash -n bin/setup-repository
+      - run: python3 tests/setup-repository-contract.py
