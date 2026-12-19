@@ -1,7 +1,5 @@
-# Get the directory where this script is located
 WORKTREE_SCRIPT_DIR="${0:A:h}"
 
-# Create worktree and cd to it
 git-worktree-add() {
     local worktree_path
     worktree_path=$("$WORKTREE_SCRIPT_DIR/bin/git-worktree-add" "$@")
@@ -12,7 +10,6 @@ git-worktree-add() {
     return $exit_code
 }
 
-# Helper: interactively select a non-main worktree via peco
 # Outputs tab-separated "path\t[branch]" to handle paths with spaces
 _git-worktree-select() {
     local prompt="${1:-SELECT WORKTREE>}"
@@ -29,7 +26,6 @@ _git-worktree-select() {
     ' | peco --prompt "$prompt"
 }
 
-# Helper: remove a single worktree and report the result
 _git-worktree-remove-one() {
     local worktree_path="$1"
     if git worktree remove "$worktree_path"; then
@@ -40,7 +36,6 @@ _git-worktree-remove-one() {
     fi
 }
 
-# Interactive remove with peco
 git-worktree-remove() {
     local selected
     selected=$(_git-worktree-select "DELETE WORKTREE>")
@@ -51,7 +46,6 @@ git-worktree-remove() {
     fi
 }
 
-# Interactively select multiple worktrees (Ctrl+Space in peco) and remove them at once
 git-worktree-remove-multiple() {
     local selected
     selected=$(_git-worktree-select "DELETE WORKTREES (Ctrl+Space to multi-select)>")
@@ -61,7 +55,6 @@ git-worktree-remove-multiple() {
 
     local -a paths=()
     local line
-    # Split peco's multi-line output; keep only the path before the tab
     while IFS= read -r line; do
         [[ -n "$line" ]] && paths+=("${line%%$'\t'*}")
     done <<< "$selected"
@@ -85,8 +78,6 @@ git-worktree-remove-multiple() {
     return $failed
 }
 
-# Checkout a branch from worktree into the current workspace
-# Removes the worktree and switches to its branch
 git-worktree-checkout() {
     local selected
     selected=$(_git-worktree-select "CHECKOUT WORKTREE BRANCH>")
