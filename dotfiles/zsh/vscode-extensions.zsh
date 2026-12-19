@@ -1,5 +1,6 @@
-if [ ! -f ~/.zsh/.vscode-extensions ]; then
+if [ ! -f ~/.zsh/.vscode-extensions ] && command -v code >/dev/null 2>&1; then
   echo "VSCode拡張機能のインストールを開始します..."
-  code --install-extension github.copilot-chat
-  touch ~/.zsh/.vscode-extensions
+  if code --install-extension github.copilot-chat; then
+    touch ~/.zsh/.vscode-extensions
+  fi
 fi
