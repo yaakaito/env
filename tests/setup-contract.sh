@@ -108,6 +108,107 @@ YAML
   fi
 }
 
+test_zshrc_sources() {
+  local initial_state expected_existing
+  mkdir -p "$fixture/home/.config"
+  printf 'first_setting=first\n' >"$fixture/home/.config/first.zsh"
+  printf 'second_setting=second\n' >"$fixture/home/.config/second.zsh"
+  cat >setup.yaml <<'YAML'
+zshrc_source:
+  - ~/.config/first.zsh
+  - ~/.config/second.zsh
+YAML
+
+  for initial_state in missing empty newline comment setting partial partial-reversed complete; do
+    case_name="source 行の独立性と再実行時の内容一致: $initial_state"
+    rm -f "$fixture/zdotdir/.zshrc"
+    expected_existing=unset
+    : >"$fixture/expected-zshrc"
+    case "$initial_state" in
+      missing) ;;
+      empty) touch "$fixture/zdotdir/.zshrc" ;;
+      newline | setting)
+        expected_existing=existing
+        if [ "$initial_state" = newline ]; then
+          printf 'existing_setting=existing\n' >"$fixture/zdotdir/.zshrc"
+        else
+          printf 'existing_setting=existing' >"$fixture/zdotdir/.zshrc"
+        fi
+        printf 'existing_setting=existing\n' >"$fixture/expected-zshrc"
+        ;;
+      comment)
+        printf '# source ~/.config/first.zsh' >"$fixture/zdotdir/.zshrc"
+        printf '# source ~/.config/first.zsh\n' >"$fixture/expected-zshrc"
+        ;;
+      partial)
+        printf 'source ~/.config/first.zsh' >"$fixture/zdotdir/.zshrc"
+        ;;
+      partial-reversed)
+        printf 'source ~/.config/second.zsh' >"$fixture/zdotdir/.zshrc"
+        ;;
+      complete)
+        printf 'source ~/.config/first.zsh\nsource ~/.config/second.zsh' >"$fixture/zdotdir/.zshrc"
+        ;;
+    esac
+    case "$initial_state" in
+      complete) cp "$fixture/zdotdir/.zshrc" "$fixture/expected-zshrc" ;;
+      partial-reversed)
+        printf 'source ~/.config/second.zsh\nsource ~/.config/first.zsh\n' >>"$fixture/expected-zshrc"
+        ;;
+      *)
+        printf 'source ~/.config/first.zsh\nsource ~/.config/second.zsh\n' >>"$fixture/expected-zshrc"
+        ;;
+    esac
+
+    run_setup
+
+    cmp "$fixture/expected-zshrc" "$fixture/zdotdir/.zshrc"
+    env -i PATH="$PATH" HOME="$fixture/home" ZDOTDIR="$fixture/zdotdir" zsh -f -c '
+      set -eu
+      source "$ZDOTDIR/.zshrc"
+      printf "%s\n" "${existing_setting-unset}" "$first_setting" "$second_setting"
+    ' >"$fixture/settings"
+    assert_content "$fixture/settings" "$expected_existing
+first
+second"
+
+    cp "$fixture/zdotdir/.zshrc" "$fixture/first-zshrc"
+    run_setup
+    cmp "$fixture/first-zshrc" "$fixture/zdotdir/.zshrc"
+    printf 'PASS: %s\n' "$case_name"
+  done
+}
+
+test_empty_zshrc_sources() {
+  local initial_state attempt
+  printf 'zshrc_source:\n' >setup.yaml
+  for initial_state in missing empty newline comment setting; do
+    case_name="空の zshrc_source は既存状態を保持する: $initial_state"
+    rm -f "$fixture/zdotdir/.zshrc"
+    case "$initial_state" in
+      missing) ;;
+      empty) touch "$fixture/zdotdir/.zshrc" ;;
+      newline) printf 'existing_setting=existing\n' >"$fixture/zdotdir/.zshrc" ;;
+      comment) printf '# user zshrc' >"$fixture/zdotdir/.zshrc" ;;
+      setting) printf 'existing_setting=existing' >"$fixture/zdotdir/.zshrc" ;;
+    esac
+    if [ "$initial_state" != missing ]; then
+      cp "$fixture/zdotdir/.zshrc" "$fixture/expected-zshrc"
+    fi
+
+    for attempt in first second; do
+      run_setup
+
+      if [ "$initial_state" = missing ]; then
+        [ ! -e "$fixture/zdotdir/.zshrc" ]
+      else
+        cmp "$fixture/expected-zshrc" "$fixture/zdotdir/.zshrc"
+      fi
+    done
+    printf 'PASS: %s\n' "$case_name"
+  done
+}
+
 test_check_preserves_state() {
   mkdir bundle
   printf 'replacement\n' >settings
@@ -160,6 +261,8 @@ YAML
 
 run_case rerun '再実行で管理対象を更新し、利用者のファイルを保持して source 行を重複させない' test_rerun
 run_case git-clones-rerun 'Git リポジトリを取得し、再実行で取得内容と利用者のファイルを保持する' test_git_clones_rerun
+run_case zshrc-sources 'source 行は初回から読み込め、再実行で内容が変わらない' test_zshrc_sources
+run_case empty-zshrc-sources '空の zshrc_source は既存状態を保持する' test_empty_zshrc_sources
 run_case missing-source '--check は存在しないコピー元を拒否する' test_check_rejects_missing_source
 run_case check-state '--check は既存内容を保持し、配置先と run の印ファイルを作らない' test_check_preserves_state
 run_case invalid-argument '不正な引数は既存内容を保持して拒否し、run の印ファイルを作らない' test_invalid_argument_preserves_state
