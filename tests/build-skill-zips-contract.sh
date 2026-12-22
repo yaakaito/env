@@ -66,3 +66,25 @@ if bash "$invalid_repo/bin/build-skill-zips" "$invalid_repo/output"; then
 fi
 [ ! -e "$invalid_repo/output/demo-skill.zip" ] \
   || fail "name が不一致のスキルの zip が生成された"
+
+case_name="frontmatter に name がなく本文にだけあるスキルを拒否する"
+echo "$case_name"
+body_name_repo="$temp_dir/body-name"
+mkdir -p "$body_name_repo/bin" "$body_name_repo/skills/demo-skill"
+cp "$repo_root/bin/build-skill-zips" "$body_name_repo/bin/"
+cat > "$body_name_repo/skills/demo-skill/SKILL.md" <<'EOF'
+---
+description: 本文のコード例にだけ name があるスキル。
+---
+# Demo skill
+
+```yaml
+name: demo-skill
+```
+EOF
+
+if bash "$body_name_repo/bin/build-skill-zips" "$body_name_repo/output"; then
+  fail "frontmatter に name がなくてもビルドが成功した"
+fi
+[ ! -e "$body_name_repo/output/demo-skill.zip" ] \
+  || fail "frontmatter に name がないスキルの zip が生成された"
