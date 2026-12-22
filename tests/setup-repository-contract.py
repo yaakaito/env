@@ -88,10 +88,10 @@ exec "$REAL_CURL" "${args[@]}"
         command.write_text("#!/bin/bash\nset -euo pipefail\n" + body)
         command.chmod(0o755)
 
-    def run_setup(self, mask=0o022):
+    def run_setup(self, mask=0o022, template="bun"):
         return subprocess.run(
-            ["bash", "-c", 'umask "$1"; exec bash "$2" bun "$3"', "bash",
-             f"{mask:03o}", str(REPO_ROOT / "bin/setup-repository"), str(self.target)],
+            ["bash", "-c", 'umask "$1"; exec bash "$2" "$3" "$4"', "bash",
+             f"{mask:03o}", str(REPO_ROOT / "bin/setup-repository"), template, str(self.target)],
             env=self.env, capture_output=True, text=True, timeout=15,
         )
 
@@ -112,8 +112,9 @@ exec "$REAL_CURL" "${args[@]}"
                 self.assertEqual((self.target / filename).read_bytes(),
                                  (REPO_ROOT / "repository-template" / filename).read_bytes())
 
-    def assert_no_temporary_files(self):
-        self.assertEqual(sorted(path.name for path in self.target.iterdir()), sorted(ROOT_FILES))
+    def assert_no_temporary_files(self, directories=()):
+        self.assertEqual(sorted(path.name for path in self.target.iterdir()),
+                         sorted((*ROOT_FILES, *directories)))
 
     def preserve_user_files(self):
         (self.target / "README.md").write_bytes(b"user README\n")
@@ -150,14 +151,45 @@ exec "$REAL_CURL" "${args[@]}"
         self.assert_no_temporary_files()
 
     def test_success_preserves_existing_files_and_permissions(self):
-        """正常取得では配布元の内容と umask を反映し、既存ファイルとリンクを保持する。"""
-        self.preserve_user_files()
-        self.assert_success(self.run_setup(mask=0o027))
-        self.assert_distribution(preserved=("README.md", "CLAUDE.md"))
-        self.assert_user_files()
-        for filename in ROOT_FILES[2:]:
-            self.assertEqual((self.target / filename).stat().st_mode & 0o777, 0o640)
-        self.assert_no_temporary_files()
+        """公開テンプレートの内容と配置先、umask、既存ファイルとリンクの保持を検証する。"""
+        self.env["TEST_REPO_ROOT"] = str(REPO_ROOT)
+        self.write_command("npx", '''mkdir -p "$3"
+cp -R "$TEST_REPO_ROOT/${2#yaakaito/env/}/." "$3/"
+''')
+        for template in ("deno", "node-pnpm", "bun"):
+            with self.subTest(template=template):
+                self.target = self.fixture / f"{template} project with spaces"
+                self.target.mkdir()
+                self.preserve_user_files()
+                self.requests.clear()
+                self.assert_success(self.run_setup(mask=0o027, template=template))
+                self.assert_distribution(preserved=("README.md", "CLAUDE.md"))
+                self.assert_user_files()
+                trees = {
+                    ".devcontainer": REPO_ROOT / "devcontainers" / template,
+                    ".github": REPO_ROOT / "repository-template/.github",
+                    ".vscode": REPO_ROOT / "repository-template/.vscode",
+                }
+                for directory, source in trees.items():
+                    destination = self.target / directory
+                    expected_files = sorted(path.relative_to(source) for path in source.rglob("*")
+                                            if path.is_file())
+                    self.assertEqual(sorted(path.relative_to(destination)
+                                            for path in destination.rglob("*") if path.is_file()),
+                                     expected_files, directory)
+                    for filename in expected_files:
+                        self.assertEqual((destination / filename).read_bytes(),
+                                         (source / filename).read_bytes(), f"{directory}/{filename}")
+                for filename in ROOT_FILES[2:]:
+                    self.assertEqual((self.target / filename).stat().st_mode & 0o777, 0o640)
+                self.assert_no_temporary_files(directories=trees)
+
+    def test_unknown_template_does_not_create_target(self):
+        """未登録のテンプレート名では失敗し、新規ディレクトリを作成しない。"""
+        self.target = self.fixture / "unknown project"
+        result = self.run_setup(template="unknown")
+        self.assertNotEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertFalse(self.target.exists())
 
     def test_file_created_during_download_is_preserved(self):
         """取得中に作成されたファイルを確定時に上書きしない。"""
