@@ -105,6 +105,32 @@ YAML
   diff -ru "$fixture/expected-zdotdir" "$fixture/zdotdir"
 }
 
+test_invalid_argument_preserves_state() {
+  printf 'replacement\n' >settings
+  printf 'existing\n' >"$fixture/home/settings"
+  printf '# existing zshrc\n' >"$fixture/zdotdir/.zshrc"
+  cat >setup.yaml <<'YAML'
+files:
+  - settings -> ~/settings
+zshrc_source:
+  - ~/settings
+run:
+  - touch ~/run-marker
+YAML
+  cp -R "$fixture/home" "$fixture/expected-home"
+  cp -R "$fixture/zdotdir" "$fixture/expected-zdotdir"
+
+  if run_setup --chekc; then
+    printf '不正な引数 --chekc でセットアップが成功しました\n' >&2
+    return 1
+  fi
+
+  diff -ru "$fixture/expected-home" "$fixture/home"
+  diff -ru "$fixture/expected-zdotdir" "$fixture/zdotdir"
+  [ ! -e "$fixture/home/run-marker" ]
+}
+
 run_case rerun '再実行で管理対象を更新し、利用者のファイルを保持して source 行を重複させない' test_rerun
 run_case missing-source '--check は存在しないコピー元を拒否する' test_check_rejects_missing_source
 run_case check-state '--check は既存内容を保持し、配置先と run の印ファイルを作らない' test_check_preserves_state
+run_case invalid-argument '不正な引数は既存内容を保持して拒否し、run の印ファイルを作らない' test_invalid_argument_preserves_state
