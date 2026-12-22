@@ -36,6 +36,8 @@ files:
   - settings -> ~/.config/settings
 dirs:
   - bundle -> ~/.config/tool
+installers:
+  - printf 'installed\n' > ~/installer-marker
 zshrc_source:
   - ~/.config/settings
 YAML
@@ -46,6 +48,7 @@ YAML
   assert_content "$fixture/home/.config/tool/config" 'regular-v1'
   assert_content "$fixture/home/.config/tool/.hidden" 'hidden-v1'
   assert_content "$fixture/home/.config/tool/nested/config" 'nested-v1'
+  assert_content "$fixture/home/installer-marker" 'installed'
 
   printf 'local-file\n' >"$fixture/home/.config/settings"
   printf 'local-regular\n' >"$fixture/home/.config/tool/config"
@@ -56,6 +59,7 @@ YAML
   printf 'regular-v2\n' >bundle/config
   printf 'hidden-v2\n' >bundle/.hidden
   printf 'nested-v2\n' >bundle/nested/config
+  rm "$fixture/home/installer-marker"
 
   run_setup
 
@@ -64,6 +68,7 @@ YAML
   assert_content "$fixture/home/.config/tool/.hidden" 'hidden-v2'
   assert_content "$fixture/home/.config/tool/nested/config" 'nested-v2'
   assert_content "$fixture/home/.config/tool/user-only" 'user-only'
+  assert_content "$fixture/home/installer-marker" 'installed'
   assert_content "$fixture/zdotdir/.zshrc" '# user zshrc
 source ~/.config/settings'
 }
