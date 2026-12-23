@@ -59,14 +59,14 @@ remote_skills:
   - microsoft/playwright-cli playwright-cli -> universal
   - yaakaito/agflo agflo-ship -> claude-code
   - yaakaito/agflo agflo-ship -> universal
-  - yaakaito/editor editor-spawn -> claude-code
-  - yaakaito/editor editor-spawn -> universal
-  - yaakaito/editor editor-coordinator-mode -> claude-code
-  - yaakaito/editor editor-coordinator-mode -> universal
   - GoogleChrome/modern-web-guidance modern-web-guidance -> claude-code
   - GoogleChrome/modern-web-guidance modern-web-guidance -> universal
   - nanaism/yomiyasu yomiyasu -> claude-code
   - nanaism/yomiyasu yomiyasu -> universal
+  - yaakaito/editor editor-spawn -> claude-code
+  - yaakaito/editor editor-spawn -> universal
+  - yaakaito/editor editor-coordinator-mode -> claude-code
+  - yaakaito/editor editor-coordinator-mode -> universal
 
 # Commands that install CLIs needed by the phases below.
 installers:
