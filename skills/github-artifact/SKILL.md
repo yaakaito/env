@@ -37,9 +37,10 @@ gh api -X POST "repos/$owner/$repo/issues/$number/artifacts" --input "$payload"
 ### 共通
 
 - `type` は `generic`(Markdown)か `embedded_html`(HTML)。
-  作ったあとで `type` は変えられない。変えるときは消して作り直す。
+  作ったあとで `type` は変えられない。
+  変えたいときは別の名前で作り直す。消すと版の履歴も一緒に消えるので、元の artifact を消すかはユーザーに確認する。
 - 名前は文字か数字で始まって終わり、間に使えるのは文字、数字、空白、`.`、`_`、`-` だけ。日本語も使える。
-  PR では 231 文字まで通った。
+  PR では最大 231 文字で、数字だけの名前は使えない(PUT が 422 を返す。数字だけの値は artifact の番号として扱われる)。
 - 名前を URL のパスに入れるときはエンコードする(空白は `%20`)。
 
 ### Issue
@@ -61,15 +62,20 @@ gh api -X POST "repos/$owner/$repo/issues/$number/artifacts" --input "$payload"
 | 操作            | リクエスト                                                                                       |
 | --------------- | ------------------------------------------------------------------------------------------------ |
 | 作成 / 新しい版 | `PUT repos/{o}/{r}/pulls/{n}/artifacts/{name}` に `{type, body, commit_oid}`                     |
-| 一覧            | `GET repos/{o}/{r}/pulls/{n}/artifacts?per_page=100`(`Link` ヘッダーでページング)                |
+| 一覧            | `GET repos/{o}/{r}/pulls/{n}/artifacts?commit_oid=all&per_page=100`(`Link` ヘッダーでページング) |
 | 1 件と版の履歴  | `GET repos/{o}/{r}/pulls/{n}/artifacts/{number}` が `{artifact, versions, has_next_page}` を返す |
 | 本文の更新      | `PATCH repos/{o}/{r}/pulls/{n}/artifacts/{number か name}` に `{body, commit_oid}`               |
 | 削除            | `DELETE repos/{o}/{r}/pulls/{n}/artifacts/{number か name}`                                      |
 
-- 名前がキーになる。PUT は、その名前が無ければ作成(201)、あれば新しい版を積む(200)。
-  同じ PR で同じ目的のレポートは、同じ名前で PUT して最新に保つ。
+- 名前は作成者ごとのキーになる。PUT は、認証したユーザーが作った同じ名前の artifact が無ければ作成(201)、あれば新しい版を積む(200)。
+  自分が置いた同じ目的のレポートは、同じ名前で PUT して最新に保つ。
+- 名前で指定する PATCH と DELETE も、自分が作った artifact にしか当たらない(ほかの人のものは 404)。
+  ほかの人が作った artifact は、一覧で `number` を探し、番号で指定する。
+- 一覧は、既定では PR の今の head に紐づく版と、commit に紐づかない版しか返さない。
+  古い commit に紐づけた artifact も含めて探すときは `commit_oid=all` を付ける。重複を確かめるときは必ず付ける。
 - artifact はそれぞれ 1 つの commit に紐づく。
-  `commit_oid` を省くと null で保存され、PATCH で省くと null に戻る。
+  PUT で `commit_oid` を省くと null で保存された。
+  PATCH で省くと前の版の値を引き継ぐと docs にはあるが、試したときは null に戻った。
   PR の head(`gh api repos/{o}/{r}/pulls/{n} --jq .head.sha`)などを毎回明示する。
 - `commit_oid` は 40 桁か 64 桁の 16 進数かしか確かめられない。存在しない commit でも通るので、渡す値は自分で確かめる。
 - 画面の URL は API が返さない。`https://github.com/{o}/{r}/pull/{n}/artifacts/{number}` で組み立てる。
