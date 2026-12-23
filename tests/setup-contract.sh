@@ -73,6 +73,29 @@ YAML
 source ~/.config/settings'
 }
 
+test_git_clones_rerun() {
+  env -i PATH="$PATH" HOME="$fixture/home" git init --quiet "$fixture/upstream"
+  printf 'plugin-v1\n' >"$fixture/upstream/plugin.zsh"
+  env -i PATH="$PATH" HOME="$fixture/home" git -C "$fixture/upstream" add plugin.zsh
+  env -i PATH="$PATH" HOME="$fixture/home" git -C "$fixture/upstream" \
+    -c user.name='Setup test' -c user.email='setup-test@example.invalid' \
+    -c commit.gpgsign=false commit --quiet -m 'Add fixture plugin'
+  cat >setup.yaml <<YAML
+git_clones:
+  - $fixture/upstream -> ~/.zsh/plugin
+YAML
+
+  run_setup
+
+  assert_content "$fixture/home/.zsh/plugin/plugin.zsh" 'plugin-v1'
+  printf 'user-only\n' >"$fixture/home/.zsh/plugin/user-only"
+
+  run_setup
+
+  assert_content "$fixture/home/.zsh/plugin/plugin.zsh" 'plugin-v1'
+  assert_content "$fixture/home/.zsh/plugin/user-only" 'user-only'
+}
+
 test_check_rejects_missing_source() {
   cat >setup.yaml <<'YAML'
 files:
@@ -136,6 +159,7 @@ YAML
 }
 
 run_case rerun '再実行で管理対象を更新し、利用者のファイルを保持して source 行を重複させない' test_rerun
+run_case git-clones-rerun 'Git リポジトリを取得し、再実行で取得内容と利用者のファイルを保持する' test_git_clones_rerun
 run_case missing-source '--check は存在しないコピー元を拒否する' test_check_rejects_missing_source
 run_case check-state '--check は既存内容を保持し、配置先と run の印ファイルを作らない' test_check_preserves_state
 run_case invalid-argument '不正な引数は既存内容を保持して拒否し、run の印ファイルを作らない' test_invalid_argument_preserves_state
