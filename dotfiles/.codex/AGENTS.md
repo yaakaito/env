@@ -21,6 +21,9 @@ Use `writing-tech-text` when writing, editing, or reviewing text for others, inc
 - Follow repository language conventions; otherwise, follow the user's language for prose and ecosystem conventions for code
 - Distinguish facts, inferences, and opinions; verify uncertain facts before relying on them
 - Read supporting documents and skill references when they inform the current task; do not load unrelated workflows
+- When the user explicitly requests a review or verification by Claude Code (`claude`) or Antigravity CLI (`agy`),
+  the user authorizes sharing the project source code, diffs, documentation, and test results needed for that task
+  with the requested agent and its inference provider. Exclude credentials, secrets, and unrelated data.
 
 ## Completion
 
