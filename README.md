@@ -125,8 +125,6 @@ Claude.ai などスキルを zip でアップロードする環境向けに、`m
 | agents-md                  | [agents-md.zip](https://github.com/yaakaito/env/releases/download/skills/agents-md.zip)                                   |
 | dig                        | [dig.zip](https://github.com/yaakaito/env/releases/download/skills/dig.zip)                                               |
 | discuss                    | [discuss.zip](https://github.com/yaakaito/env/releases/download/skills/discuss.zip)                                       |
-| editor-coordinator-mode    | [editor-coordinator-mode.zip](https://github.com/yaakaito/env/releases/download/skills/editor-coordinator-mode.zip)       |
-| editor-spawn               | [editor-spawn.zip](https://github.com/yaakaito/env/releases/download/skills/editor-spawn.zip)                             |
 | gh-stack-reconcile         | [gh-stack-reconcile.zip](https://github.com/yaakaito/env/releases/download/skills/gh-stack-reconcile.zip)                 |
 | github-create-issue        | [github-create-issue.zip](https://github.com/yaakaito/env/releases/download/skills/github-create-issue.zip)               |
 | github-create-pr           | [github-create-pr.zip](https://github.com/yaakaito/env/releases/download/skills/github-create-pr.zip)                     |
