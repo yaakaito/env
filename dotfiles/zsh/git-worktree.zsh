@@ -40,7 +40,6 @@ git-worktree-remove() {
     local selected
     selected=$(_git-worktree-select "DELETE WORKTREE>")
     if [[ -n "$selected" ]]; then
-        # Use tab as delimiter to handle paths with spaces
         local worktree_path=${selected%%$'\t'*}
         _git-worktree-remove-one "$worktree_path"
     fi
@@ -82,7 +81,6 @@ git-worktree-checkout() {
     local selected
     selected=$(_git-worktree-select "CHECKOUT WORKTREE BRANCH>")
     if [[ -n "$selected" ]]; then
-        # Use tab as delimiter to handle paths with spaces
         local worktree_path=${selected%%$'\t'*}
         local branch_field=${selected#*$'\t'}
         local branch=${branch_field#\[}
