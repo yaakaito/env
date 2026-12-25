@@ -1,8 +1,3 @@
-# setup.yaml is the single source of truth for what this repository provisions
-# on a terminal. setup.sh only interprets this file: add or remove targets
-# here, not in setup.sh. `./setup.sh --check` validates entries against the
-# repository without touching the terminal.
-#
 # Format: a constrained YAML subset so a fresh machine can parse it with the
 # awk reader in setup.sh (no yq / Python required).
 #   - Two levels only: a top-level key holding a block list of plain strings.
@@ -51,7 +46,6 @@ skills:
   - all -> claude-code
   - all -> universal
 
-# Entries are "<owner/repo> <skill> -> <agent>".
 remote_skills:
   - github/gh-stack gh-stack -> claude-code
   - github/gh-stack gh-stack -> universal
@@ -68,7 +62,6 @@ remote_skills:
   - yaakaito/editor editor-coordinator-mode -> claude-code
   - yaakaito/editor editor-coordinator-mode -> universal
 
-# Commands that install CLIs needed by the phases below.
 installers:
   - mkdir -p ~/.cache
   - command -v claude >/dev/null 2>&1 || [ -x "$HOME/.local/bin/claude" ] || curl -fsSL https://claude.ai/install.sh | bash
