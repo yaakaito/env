@@ -184,6 +184,18 @@ cp -R "$TEST_REPO_ROOT/${2#yaakaito/env/}/." "$3/"
                     self.assertEqual((self.target / filename).stat().st_mode & 0o777, 0o640)
                 self.assert_no_temporary_files(directories=trees)
 
+    def test_vscode_download_failure(self):
+        """VS Code 設定を取得できない場合は非0で終了する。"""
+        self.env["TEST_REPO_ROOT"] = str(REPO_ROOT)
+        self.write_command("npx", '''if [[ "$2" == "yaakaito/env/repository-template/.vscode" ]]; then
+  exit 42
+fi
+mkdir -p "$3"
+cp -R "$TEST_REPO_ROOT/${2#yaakaito/env/}/." "$3/"
+''')
+        result = self.run_setup()
+        self.assertNotEqual(result.returncode, 0, result.stdout + result.stderr)
+
     def test_unknown_template_does_not_create_target(self):
         """未登録のテンプレート名では失敗し、新規ディレクトリを作成しない。"""
         self.target = self.fixture / "unknown project"
