@@ -123,7 +123,12 @@ append_zshrc_sources() {
   touch "$ZSHRC"
   while IFS= read -r target; do
     line="source $target"
-    grep -qxF "$line" "$ZSHRC" || printf '%s\n' "$line" >>"$ZSHRC"
+    if ! grep -qxF "$line" "$ZSHRC"; then
+      if [ -s "$ZSHRC" ] && [ -n "$(tail -c 1 "$ZSHRC")" ]; then
+        printf '\n' >>"$ZSHRC"
+      fi
+      printf '%s\n' "$line" >>"$ZSHRC"
+    fi
   done < <(manifest zshrc_source)
 }
 
