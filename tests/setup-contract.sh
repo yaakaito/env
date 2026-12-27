@@ -209,6 +209,10 @@ test_empty_zshrc_sources() {
   done
 }
 
+test_check_repository_manifest() {
+  env -i PATH="$PATH" HOME="$fixture/home" ZDOTDIR="$fixture/zdotdir" bash "$repo_root/setup.sh" --check
+}
+
 test_check_preserves_state() {
   mkdir bundle
   printf 'replacement\n' >settings
@@ -266,3 +270,4 @@ run_case empty-zshrc-sources '空の zshrc_source は既存状態を保持する
 run_case missing-source '--check は存在しないコピー元を拒否する' test_check_rejects_missing_source
 run_case check-state '--check は既存内容を保持し、配置先と run の印ファイルを作らない' test_check_preserves_state
 run_case invalid-argument '不正な引数は既存内容を保持して拒否し、run の印ファイルを作らない' test_invalid_argument_preserves_state
+run_case repository-manifest '--check は実リポジトリの manifest と配布元の整合性を検証する' test_check_repository_manifest

@@ -1,5 +1,4 @@
 #!/bin/bash
-# skills/<name>/ を Claude にアップロードできる <name>.zip (中身は <name>/SKILL.md ...) にまとめる
 set -euo pipefail
 
 repo_root="$(cd "$(dirname "$0")/.." && pwd)"
