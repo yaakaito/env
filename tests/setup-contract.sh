@@ -5,8 +5,16 @@ repo_root=$(cd "$(dirname "$0")/.." && pwd)
 temp_dir=$(mktemp -d "${TMPDIR:-/tmp}/setup-contract.XXXXXX")
 trap 'rm -rf "$temp_dir"' EXIT
 
+run_in_fixture() {
+  env -i PATH="$PATH" HOME="$fixture/home" ZDOTDIR="$fixture/zdotdir" \
+    XDG_CONFIG_HOME="$fixture/home/.config" XDG_CACHE_HOME="$fixture/home/.cache" \
+    XDG_DATA_HOME="$fixture/home/.local/share" XDG_STATE_HOME="$fixture/home/.local/state" \
+    GH_CONFIG_DIR="$fixture/home/.config/gh" GH_TELEMETRY=0 GH_NO_UPDATE_NOTIFIER=1 \
+    "$@"
+}
+
 run_setup() {
-  env -i PATH="$PATH" HOME="$fixture/home" ZDOTDIR="$fixture/zdotdir" bash ./setup.sh "$@"
+  run_in_fixture bash ./setup.sh "$@"
 }
 
 assert_content() {
@@ -96,6 +104,49 @@ YAML
   assert_content "$fixture/home/.zsh/plugin/user-only" 'user-only'
 }
 
+assert_skill_body() {
+  awk '/^---$/ && delimiters < 2 { delimiters++; next } delimiters == 2 { print }' \
+    "$1" >"$fixture/skill-body"
+  diff -u --label '期待する本文' --label "$1" <(printf '%s\n' "$2") "$fixture/skill-body"
+}
+
+test_local_skills_install_set() {
+  local name
+  mkdir -p skills/demo-a skills/demo-b skills/references cc-plugins/demo/skills/plugin-only
+  for name in demo-a demo-b; do
+    printf -- '---\nname: %s\ndescription: 配置を検証するスキル。\n---\n%s の配布本文\n' \
+      "$name" "$name" >"skills/$name/SKILL.md"
+  done
+  printf 'スキルではない参照資料\n' >skills/references/README.md
+  cat >cc-plugins/demo/skills/plugin-only/SKILL.md <<'SKILL'
+---
+name: plugin-only
+description: プラグインで配布するスキル。
+---
+プラグインの配布本文
+SKILL
+  cat >setup.yaml <<'YAML'
+skills:
+  - all -> claude-code
+  - demo-b -> universal
+YAML
+
+  run_setup
+
+  run_in_fixture gh skill list --agent claude-code --scope user --json skillName \
+    --jq 'sort_by(.skillName)[].skillName' >"$fixture/claude-code-skills"
+  assert_content "$fixture/claude-code-skills" 'demo-a
+demo-b'
+  run_in_fixture gh skill list --agent universal --scope user --json skillName \
+    --jq 'sort_by(.skillName)[].skillName' >"$fixture/universal-skills"
+  assert_content "$fixture/universal-skills" 'demo-b'
+  assert_skill_body "$fixture/home/.claude/skills/demo-a/SKILL.md" 'demo-a の配布本文'
+  assert_skill_body "$fixture/home/.claude/skills/demo-b/SKILL.md" 'demo-b の配布本文'
+  assert_skill_body "$fixture/home/.agents/skills/demo-b/SKILL.md" 'demo-b の配布本文'
+  [ ! -e "$fixture/home/.claude/skills/references" ]
+  [ ! -e "$fixture/home/.agents/skills/references" ]
+}
+
 test_check_rejects_missing_source() {
   cat >setup.yaml <<'YAML'
 files:
@@ -164,6 +215,7 @@ YAML
 
 run_case rerun '再実行で管理対象を更新し、利用者のファイルを保持して source 行を重複させない' test_rerun
 run_case git-clones-rerun 'Git リポジトリを取得し、再実行で取得内容と利用者のファイルを保持する' test_git_clones_rerun
+run_case local-skills 'all は有効なローカルスキルを展開し、指定した agent にだけ本文を配置する' test_local_skills_install_set
 run_case missing-source '--check は存在しないコピー元を拒否する' test_check_rejects_missing_source
 run_case check-state '--check は既存内容を保持し、配置先と run の印ファイルを作らない' test_check_preserves_state
 run_case invalid-argument '不正な引数は既存内容を保持して拒否し、run の印ファイルを作らない' test_invalid_argument_preserves_state
