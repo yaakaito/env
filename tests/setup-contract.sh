@@ -48,6 +48,8 @@ installers:
   - printf 'installed\n' > ~/installer-marker
 zshrc_source:
   - ~/.config/settings
+run:
+  - printf 'configured\n' > ~/run-marker
 YAML
 
   run_setup
@@ -57,6 +59,7 @@ YAML
   assert_content "$fixture/home/.config/tool/.hidden" 'hidden-v1'
   assert_content "$fixture/home/.config/tool/nested/config" 'nested-v1'
   assert_content "$fixture/home/installer-marker" 'installed'
+  assert_content "$fixture/home/run-marker" 'configured'
 
   printf 'local-file\n' >"$fixture/home/.config/settings"
   printf 'local-regular\n' >"$fixture/home/.config/tool/config"
