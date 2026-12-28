@@ -4,11 +4,13 @@ on:
   push:
     branches: [main]
     paths:
+      - "skills/**"
       - "bin/build-skill-zips"
       - "tests/build-skill-zips-contract.sh"
       - ".github/workflows/build-skill-zips-contract.yaml"
   pull_request:
     paths:
+      - "skills/**"
       - "bin/build-skill-zips"
       - "tests/build-skill-zips-contract.sh"
       - ".github/workflows/build-skill-zips-contract.yaml"
