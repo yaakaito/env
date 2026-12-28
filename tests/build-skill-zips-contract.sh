@@ -88,3 +88,9 @@ if bash "$body_name_repo/bin/build-skill-zips" "$body_name_repo/output"; then
 fi
 [ ! -e "$body_name_repo/output/demo-skill.zip" ] \
   || fail "frontmatter に name がないスキルの zip が生成された"
+
+case_name="実リポジトリのスキルをビルドできる"
+echo "$case_name"
+if ! bash "$repo_root/bin/build-skill-zips" "$temp_dir/real-skills"; then
+  fail "実リポジトリのスキルのビルドが失敗した"
+fi

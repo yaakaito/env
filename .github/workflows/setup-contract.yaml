@@ -19,6 +19,17 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - run: sudo apt-get update && sudo apt-get install -y zsh
+      - name: gh skill 対応版を用意する
+        env:
+          GH_VERSION: 2.105.0
+        run: |
+          cd "$RUNNER_TEMP"
+          archive="gh_${GH_VERSION}_linux_amd64.tar.gz"
+          curl -fsSLO "https://github.com/cli/cli/releases/download/v${GH_VERSION}/$archive"
+          curl -fsSLO "https://github.com/cli/cli/releases/download/v${GH_VERSION}/gh_${GH_VERSION}_checksums.txt"
+          grep "  $archive\$" "gh_${GH_VERSION}_checksums.txt" | sha256sum --check --strict
+          tar -xzf "$archive"
+          echo "$RUNNER_TEMP/gh_${GH_VERSION}_linux_amd64/bin" >>"$GITHUB_PATH"
       - run: bash tests/setup-contract.sh
       - run: bash -n bin/setup-repository
       - run: python3 tests/setup-repository-contract.py
