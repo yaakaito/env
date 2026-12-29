@@ -10,10 +10,11 @@ fail() {
   exit 1
 }
 
-case_name="正常なスキルの構造と内容を保持する"
+case_name="複数のスキルの構造と内容を保持する"
 echo "$case_name"
 valid_repo="$temp_dir/valid"
-mkdir -p "$valid_repo/bin" "$valid_repo/skills/demo-skill/references"
+mkdir -p "$valid_repo/bin" "$valid_repo/skills/demo-skill/references" \
+  "$valid_repo/skills/second-skill/references"
 cp "$repo_root/bin/build-skill-zips" "$valid_repo/bin/"
 cat > "$valid_repo/skills/demo-skill/SKILL.md" <<'EOF'
 ---
@@ -29,25 +30,66 @@ cat > "$valid_repo/skills/demo-skill/references/r.md" <<'EOF'
 
 この内容をスキルと一緒に配布する。
 EOF
+cat > "$valid_repo/skills/second-skill/SKILL.md" <<'EOF'
+---
+name: second-skill
+description: 別の配布内容を検証するスキル。
+---
+# Second skill
+
+[別の参照資料](references/r.md)を読む。
+EOF
+cat > "$valid_repo/skills/second-skill/references/r.md" <<'EOF'
+# 別の参照資料
+
+この内容を2個目のスキルと一緒に配布する。
+EOF
 
 if ! bash "$valid_repo/bin/build-skill-zips" "$valid_repo/output"; then
   fail "ビルドが失敗した"
 fi
+for skill_name in demo-skill second-skill; do
+  archive="$valid_repo/output/$skill_name.zip"
+  [ -f "$archive" ] || fail "$skill_name.zip が生成されていない"
+  unzip -Z1 "$archive" > "$temp_dir/entries"
+  while IFS= read -r entry; do
+    case "$entry" in
+      "$skill_name"/*) ;;
+      *) fail "$skill_name/ 配下にないエントリ: $entry" ;;
+    esac
+  done < "$temp_dir/entries"
+  unzip -p "$archive" "$skill_name/SKILL.md" > "$temp_dir/SKILL.md"
+  cmp "$valid_repo/skills/$skill_name/SKILL.md" "$temp_dir/SKILL.md" \
+    || fail "$skill_name/SKILL.md の内容が一致しない"
+  unzip -p "$archive" "$skill_name/references/r.md" > "$temp_dir/r.md"
+  cmp "$valid_repo/skills/$skill_name/references/r.md" "$temp_dir/r.md" \
+    || fail "$skill_name/ の参照資料の内容が一致しない"
+done
+
+case_name="再生成した ZIP に本文の更新と参照資料の削除を反映する"
+echo "$case_name"
+cat > "$valid_repo/skills/demo-skill/SKILL.md" <<'EOF'
+---
+name: demo-skill
+description: 配布内容を検証するスキル。
+---
+# Updated demo skill
+
+参照資料を削除し、この本文だけを配布する。
+EOF
+rm "$valid_repo/skills/demo-skill/references/r.md"
+
+if ! bash "$valid_repo/bin/build-skill-zips" "$valid_repo/output"; then
+  fail "再ビルドが失敗した"
+fi
 archive="$valid_repo/output/demo-skill.zip"
-[ -f "$archive" ] || fail "demo-skill.zip が生成されていない"
-unzip -Z1 "$archive" > "$temp_dir/entries"
-while IFS= read -r entry; do
-  case "$entry" in
-    demo-skill/*) ;;
-    *) fail "demo-skill/ 配下にないエントリ: $entry" ;;
-  esac
-done < "$temp_dir/entries"
 unzip -p "$archive" demo-skill/SKILL.md > "$temp_dir/SKILL.md"
 cmp "$valid_repo/skills/demo-skill/SKILL.md" "$temp_dir/SKILL.md" \
-  || fail "SKILL.md の内容が一致しない"
-unzip -p "$archive" demo-skill/references/r.md > "$temp_dir/r.md"
-cmp "$valid_repo/skills/demo-skill/references/r.md" "$temp_dir/r.md" \
-  || fail "参照資料の内容が一致しない"
+  || fail "再生成した SKILL.md に本文の更新が反映されていない"
+unzip -Z1 "$archive" > "$temp_dir/entries"
+if grep -Fxq 'demo-skill/references/r.md' "$temp_dir/entries"; then
+  fail "削除した参照資料が ZIP に残っている"
+fi
 
 case_name="ディレクトリ名と name が異なるスキルを拒否する"
 echo "$case_name"
