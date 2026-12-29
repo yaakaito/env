@@ -29,7 +29,8 @@ class SetupRepositoryContract(unittest.TestCase):
         self.write_command("curl", '''args=()
 for arg in "$@"; do
   case "$arg" in
-    https://raw.githubusercontent.com/*) args+=("$TEST_HTTP_URL/${arg##*/}") ;;
+    https://raw.githubusercontent.com/*)
+      args+=("$TEST_HTTP_URL/${arg#https://raw.githubusercontent.com/}") ;;
     *) args+=("$arg") ;;
   esac
 done
@@ -43,13 +44,22 @@ exec "$REAL_CURL" "${args[@]}"
         self.started = threading.Event()
         self.release = threading.Event()
         self.race_file = None
+        resources = {
+            f"/yaakaito/env/main/repository-template/{filename}":
+                REPO_ROOT / "repository-template" / filename
+            for filename in ROOT_FILES
+        }
         contract = self
 
         class Handler(http.server.BaseHTTPRequestHandler):
             def do_GET(self):
-                filename = self.path.lstrip("/")
+                source = resources.get(self.path)
+                if source is None:
+                    self.send_error(404)
+                    return
+                filename = source.name
                 contract.requests.append(filename)
-                data = (REPO_ROOT / "repository-template" / filename).read_bytes()
+                data = source.read_bytes()
                 if filename == contract.fail_file and contract.mode == "http-error":
                     self.send_error(503)
                     return
