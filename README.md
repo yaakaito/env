@@ -126,6 +126,7 @@ Claude.ai などスキルを zip でアップロードする環境向けに、`m
 | dig                        | [dig.zip](https://github.com/yaakaito/env/releases/download/skills/dig.zip)                                               |
 | discuss                    | [discuss.zip](https://github.com/yaakaito/env/releases/download/skills/discuss.zip)                                       |
 | gh-stack-reconcile         | [gh-stack-reconcile.zip](https://github.com/yaakaito/env/releases/download/skills/gh-stack-reconcile.zip)                 |
+| github-artifact            | [github-artifact.zip](https://github.com/yaakaito/env/releases/download/skills/github-artifact.zip)                       |
 | github-create-issue        | [github-create-issue.zip](https://github.com/yaakaito/env/releases/download/skills/github-create-issue.zip)               |
 | github-create-pr           | [github-create-pr.zip](https://github.com/yaakaito/env/releases/download/skills/github-create-pr.zip)                     |
 | github-fix-failed-workflow | [github-fix-failed-workflow.zip](https://github.com/yaakaito/env/releases/download/skills/github-fix-failed-workflow.zip) |
