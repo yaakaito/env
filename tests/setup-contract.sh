@@ -162,6 +162,101 @@ YAML
   fi
 }
 
+test_invalid_source_preserves_state() {
+  local section src mode file_source dir_source
+  local args=()
+  mkdir -p bundle wrong-files-source
+  printf 'replacement\n' >settings
+  printf 'directory-config\n' >bundle/config
+  printf 'not-a-directory\n' >wrong-dirs-source
+  printf 'existing\n' >"$fixture/home/settings"
+  printf '# existing zshrc\n' >"$fixture/zdotdir/.zshrc"
+  cp -R "$fixture/home" "$fixture/expected-home"
+  cp -R "$fixture/zdotdir" "$fixture/expected-zdotdir"
+
+  for section in files dirs; do
+    for src in "wrong-$section-source" missing; do
+      file_source=settings
+      dir_source=bundle
+      if [ "$section" = files ]; then
+        file_source="$src"
+      else
+        dir_source="$src"
+      fi
+      cat >setup.yaml <<YAML
+files:
+  - settings -> ~/settings
+  - settings -> ~/new-settings
+  - $file_source -> ~/other-settings
+dirs:
+  - bundle -> ~/new-directory
+  - $dir_source -> ~/other-directory
+zshrc_source:
+  - ~/settings
+run:
+  - touch ~/run-marker
+YAML
+
+      for mode in check apply; do
+        case_name="不正なコピー元を変更前に拒否する: $section / $src / $mode"
+        args=()
+        if [ "$mode" = check ]; then
+          args=(--check)
+        fi
+        if run_setup "${args[@]}" >"$fixture/output" 2>&1; then
+          printf '不正なコピー元のセットアップが成功しました: %s\n' "$case_name" >&2
+          return 1
+        fi
+
+        grep -F "$section entry '$src'" "$fixture/output"
+        diff -ru "$fixture/expected-home" "$fixture/home"
+        diff -ru "$fixture/expected-zdotdir" "$fixture/zdotdir"
+        [ ! -e "$fixture/home/new-settings" ]
+        [ ! -e "$fixture/home/new-directory" ]
+        [ ! -e "$fixture/home/run-marker" ]
+        printf 'PASS: %s\n' "$case_name"
+      done
+    done
+  done
+}
+
+test_valid_source_kinds() {
+  mkdir -p bundle/nested
+  printf 'file-content\n' >settings
+  printf 'directory-content\n' >bundle/config
+  printf 'hidden-content\n' >bundle/.hidden
+  printf 'nested-content\n' >bundle/nested/config
+  ln -s settings settings-link
+  ln -s bundle bundle-link
+  printf '# existing zshrc\n' >"$fixture/zdotdir/.zshrc"
+  cat >setup.yaml <<'YAML'
+files:
+  - settings -> ~/settings
+  - settings-link -> ~/linked-settings
+dirs:
+  - bundle -> ~/directory
+  - bundle-link -> ~/linked-directory
+run:
+  - touch ~/run-marker
+YAML
+  cp -R "$fixture/home" "$fixture/expected-home"
+  cp -R "$fixture/zdotdir" "$fixture/expected-zdotdir"
+
+  run_setup --check
+
+  diff -ru "$fixture/expected-home" "$fixture/home"
+  diff -ru "$fixture/expected-zdotdir" "$fixture/zdotdir"
+
+  run_setup
+
+  assert_content "$fixture/home/settings" 'file-content'
+  assert_content "$fixture/home/linked-settings" 'file-content'
+  diff -ru bundle "$fixture/home/directory"
+  diff -ru bundle "$fixture/home/linked-directory"
+  [ -f "$fixture/home/run-marker" ]
+  diff -ru "$fixture/expected-zdotdir" "$fixture/zdotdir"
+}
+
 test_zshrc_sources() {
   local initial_state expected_existing
   mkdir -p "$fixture/home/.config"
@@ -323,6 +418,8 @@ run_case zshrc-sources 'source 行は初回から読み込め、再実行で内�
 run_case empty-zshrc-sources '空の zshrc_source は既存状態を保持する' test_empty_zshrc_sources
 run_case local-skills 'all は有効なローカルスキルを展開し、指定した agent にだけ本文を配置する' test_local_skills_install_set
 run_case missing-source '--check は存在しないコピー元を拒否する' test_check_rejects_missing_source
+run_case invalid-source '不正なコピー元は両モードで拒否し、HOME と ZDOTDIR の内容を保持する' test_invalid_source_preserves_state
+run_case valid-source '通常ファイル、ディレクトリと各種別へのシンボリックリンクを両モードで受理してコピーする' test_valid_source_kinds
 run_case check-state '--check は既存内容を保持し、配置先と run の印ファイルを作らない' test_check_preserves_state
 run_case invalid-argument '不正な引数は既存内容を保持して拒否し、run の印ファイルを作らない' test_invalid_argument_preserves_state
 run_case repository-manifest '--check は実リポジトリの manifest と配布元の整合性を検証する' test_check_repository_manifest

@@ -50,9 +50,15 @@ check_manifest() {
       esac
       src=$(arrow_src "$entry")
       case "$section" in
-        files | dirs)
-          [ -e "$src" ] || {
-            echo "$MANIFEST: $section entry '$src' does not exist in the repository" >&2
+        files)
+          [ -f "$src" ] || {
+            echo "$MANIFEST: $section entry '$src' is not a regular file in the repository" >&2
+            ok=1
+          }
+          ;;
+        dirs)
+          [ -d "$src" ] || {
+            echo "$MANIFEST: $section entry '$src' is not a directory in the repository" >&2
             ok=1
           }
           ;;
