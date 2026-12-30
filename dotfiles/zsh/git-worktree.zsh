@@ -70,9 +70,9 @@ git-worktree-remove-multiple() {
     fi
     echo
 
-    local path failed=0
-    for path in "${paths[@]}"; do
-        _git-worktree-remove-one "$path" || failed=1
+    local worktree_path failed=0
+    for worktree_path in "${paths[@]}"; do
+        _git-worktree-remove-one "$worktree_path" || failed=1
     done
     return $failed
 }
