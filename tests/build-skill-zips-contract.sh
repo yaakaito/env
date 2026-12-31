@@ -131,8 +131,16 @@ fi
 [ ! -e "$body_name_repo/output/demo-skill.zip" ] \
   || fail "frontmatter に name がないスキルの zip が生成された"
 
-case_name="実リポジトリのスキルをビルドできる"
+case_name="実リポジトリの生成 ZIP の集合が README の配布一覧と一致する"
 echo "$case_name"
 if ! bash "$repo_root/bin/build-skill-zips" "$temp_dir/real-skills"; then
   fail "実リポジトリのスキルのビルドが失敗した"
 fi
+if ! grep -oE 'https://github\.com/yaakaito/env/releases/download/skills/[[:alnum:]_-]+\.zip' "$repo_root/README.md" \
+  | sed 's@.*/@@' | LC_ALL=C sort -u > "$temp_dir/expected-zips"; then
+  fail "README に配布 ZIP の URL がないか、読み取れない"
+fi
+find "$temp_dir/real-skills" -maxdepth 1 -type f -name '*.zip' -exec basename {} \; \
+  | LC_ALL=C sort -u > "$temp_dir/actual-zips"
+diff -u "$temp_dir/expected-zips" "$temp_dir/actual-zips" \
+  || fail "生成 ZIP の集合が README の配布一覧と一致しない"
