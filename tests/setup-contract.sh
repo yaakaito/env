@@ -363,7 +363,14 @@ test_check_repository_manifest() {
 }
 
 test_check_preserves_state() {
-  mkdir bundle
+  mkdir -p bundle skills/demo
+  cat >skills/demo/SKILL.md <<'SKILL'
+---
+name: demo
+description: 検査モードでの状態保持を検証するスキル。
+---
+demo の配布本文
+SKILL
   printf 'replacement\n' >settings
   printf 'new-config\n' >bundle/config
   printf 'existing\n' >"$fixture/home/settings"
@@ -373,6 +380,8 @@ files:
   - settings -> ~/settings
 dirs:
   - bundle -> ~/new-directory
+skills:
+  - demo -> claude-code
 zshrc_source:
   - ~/settings
 run:
