@@ -148,6 +148,27 @@ demo-b'
   assert_skill_body "$fixture/home/.agents/skills/demo-b/SKILL.md" 'demo-b の配布本文'
   [ ! -e "$fixture/home/.claude/skills/references" ]
   [ ! -e "$fixture/home/.agents/skills/references" ]
+
+  case_name='ローカルスキルは再実行で配置集合を保ち、配布元の本文更新を両 agent に反映する'
+  cat >skills/demo-b/SKILL.md <<'SKILL'
+---
+name: demo-b
+description: 配置を検証するスキル。
+---
+demo-b の更新後の配布本文
+SKILL
+
+  run_setup
+
+  run_in_fixture gh skill list --agent claude-code --scope user --json skillName \
+    --jq 'sort_by(.skillName)[].skillName' >"$fixture/claude-code-skills"
+  assert_content "$fixture/claude-code-skills" 'demo-a
+demo-b'
+  run_in_fixture gh skill list --agent universal --scope user --json skillName \
+    --jq 'sort_by(.skillName)[].skillName' >"$fixture/universal-skills"
+  assert_content "$fixture/universal-skills" 'demo-b'
+  assert_skill_body "$fixture/home/.claude/skills/demo-b/SKILL.md" 'demo-b の更新後の配布本文'
+  assert_skill_body "$fixture/home/.agents/skills/demo-b/SKILL.md" 'demo-b の更新後の配布本文'
 }
 
 test_check_rejects_missing_source() {
