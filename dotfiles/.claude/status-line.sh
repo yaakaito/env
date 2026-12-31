@@ -51,24 +51,20 @@ if git --no-optional-locks symbolic-ref --short HEAD 2>/dev/null >/dev/null || g
 
         gitbranch=$(printf "\033[0;36m[\033[1;34m⎇ %s%s" "$branch" "$ahead_behind")
 
-        if git --no-optional-locks ls-files --error-unmatch -m --directory --no-empty-directory -o --exclude-standard ":/*" > /dev/null 2>&1; then
-            added=$(git --no-optional-locks diff --numstat 2>/dev/null | awk '{sum+=$1} END {print sum+0}')
-            added=$((added + $(git --no-optional-locks diff --cached --numstat 2>/dev/null | awk '{sum+=$1} END {print sum+0}')))
-            untracked_lines=$(git --no-optional-locks ls-files --others --exclude-standard 2>/dev/null | xargs wc -l 2>/dev/null | tail -n 1 | awk '{print $1+0}')
-            added=$((added + untracked_lines))
+        added=$(git --no-optional-locks diff --numstat 2>/dev/null | awk '{sum+=$1} END {print sum+0}')
+        added=$((added + $(git --no-optional-locks diff --cached --numstat 2>/dev/null | awk '{sum+=$1} END {print sum+0}')))
+        untracked_lines=$(git --no-optional-locks ls-files --others --exclude-standard 2>/dev/null | xargs wc -l 2>/dev/null | tail -n 1 | awk '{print $1+0}')
+        added=$((added + untracked_lines))
 
-            deleted=$(git --no-optional-locks diff --numstat 2>/dev/null | awk '{sum+=$2} END {print sum+0}')
-            deleted=$((deleted + $(git --no-optional-locks diff --cached --numstat 2>/dev/null | awk '{sum+=$2} END {print sum+0}')))
+        deleted=$(git --no-optional-locks diff --numstat 2>/dev/null | awk '{sum+=$2} END {print sum+0}')
+        deleted=$((deleted + $(git --no-optional-locks diff --cached --numstat 2>/dev/null | awk '{sum+=$2} END {print sum+0}')))
 
-            untracked_count=$(git --no-optional-locks ls-files --others --exclude-standard 2>/dev/null | wc -l)
+        untracked_count=$(git --no-optional-locks ls-files --others --exclude-standard 2>/dev/null | wc -l)
 
-            if [ "$added" -gt 0 ] || [ "$deleted" -gt 0 ]; then
-                gitbranch="${gitbranch}$(printf "\033[0;36m] ✗ \033[1;32m+%d \033[1;31m-%d" "$added" "$deleted")"
-                if [ "$untracked_count" -gt 0 ]; then
-                    gitbranch="${gitbranch}$(printf " \033[1;33m📄%d" "$untracked_count")"
-                fi
-            else
-                gitbranch="${gitbranch}$(printf "\033[0;36m]")"
+        if [ "$added" -gt 0 ] || [ "$deleted" -gt 0 ]; then
+            gitbranch="${gitbranch}$(printf "\033[0;36m] ✗ \033[1;32m+%d \033[1;31m-%d" "$added" "$deleted")"
+            if [ "$untracked_count" -gt 0 ]; then
+                gitbranch="${gitbranch}$(printf " \033[1;33m📄%d" "$untracked_count")"
             fi
         else
             gitbranch="${gitbranch}$(printf "\033[0;36m]")"
